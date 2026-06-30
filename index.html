@@ -1,0 +1,1909 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>IDESI | текстовый конструктор</title>
+    
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LQ3PFZD2ZW"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-LQ3PFZD2ZW');
+</script>
+    <!-- ========== КОНЕЦ БЛОКА GOOGLE ANALYTICS ========== -->
+
+    <style>
+        /* ---------- ГЛОБАЛЬНЫЕ СТИЛИ ---------- */
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            background: #0c0c14;
+            font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+            margin: 0;
+            padding: 24px 20px;
+            color: #eef2ff;
+        }
+        .container {
+            max-width: 1500px;
+            margin: 0 auto;
+        }
+.assistant-btn.disabled,
+.random-btn.disabled,
+.reset-cat.disabled,
+.preset-item.disabled {
+    opacity: 0.5;
+    pointer-events: none;
+    cursor: default;
+}
+
+input[type="radio"]:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+        /* ---------- ЗАГОЛОВОК С БЛИКОМ ---------- */
+        h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            margin: 0 0 0.25rem 0;
+            padding: 0.5rem 1rem;
+            display: inline-block;
+            background: transparent;
+            color: transparent;
+            background-image: linear-gradient(135deg, #e9b35f, #c44569),
+                              linear-gradient(90deg, transparent, rgba(255,255,255,0.9), rgba(255,255,255,0.9), transparent);
+            background-repeat: no-repeat, no-repeat;
+            background-size: auto, 200% 100%;
+            background-position: 0 0, -200% 0;
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: slideGloss 0.5s infinite linear;
+            border: 2px solid #e9b35f;
+            border-radius: 1rem;
+            box-shadow: 0 0 8px rgba(233,179,95,0.3);
+        }
+        @keyframes slideGloss {
+            0% { background-position: 0 0, -200% 0; }
+            14% { background-position: 0 0, 200% 0; }
+            100% { background-position: 0 0, 200% 0; }
+        }
+
+        /* ---------- АНИМАЦИЯ БЕГУЩЕЙ СТРОКИ ---------- */
+        @keyframes marqueeScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .sub {
+            color: #8a8aa6;
+            margin-bottom: 2rem;
+            border-left: 3px solid #e94560;
+            padding-left: 1rem;
+        }
+
+        /* ---------- СЕТКА КАРТОЧЕК ---------- */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* ---------- КАРТОЧКА КАТЕГОРИИ ---------- */
+        .category {
+            background: #13131f;
+            border-radius: 1.5rem;
+            border: 1px solid #26263a;
+            overflow: hidden;
+        }
+        .category-header {
+            background: #1a1a2a;
+            padding: 1rem 1.2rem;
+            border-bottom: 1px solid #2a2a3e;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .category-header h2 {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+        .reset-cat {
+            background: none;
+            border: 1px solid #e94560;
+            color: #e94560;
+            border-radius: 2rem;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .reset-cat:hover {
+            background: #e94560;
+            color: white;
+        }
+        /* активная кнопка сброса категории (выбран пресет) */
+        .reset-cat.active {
+            background: #e94560;
+            color: white;
+        }
+
+        /* ---------- ПРЕСЕТЫ ---------- */
+        .presets-list {
+            padding: 0.8rem 1rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .preset-item {
+            background: #1c1c28;
+            border-radius: 1rem;
+            padding: 0.6rem 1rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.8rem;
+            border: 1px solid #2a2a38;
+            cursor: pointer;
+            transition: all 0.1s ease;
+        }
+        .preset-item:hover {
+            background: #242434;
+        }
+        .preset-item.selected {
+            background: #2a2a40;
+            border-left: 4px solid #e94560;
+            padding-left: calc(1rem - 4px);
+        }
+        input[type="radio"] {
+            margin-top: 2px;
+            accent-color: #e94560;
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+        .preset-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .preset-label {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .preset-desc {
+            font-size: 0.7rem;
+            color: #9c9cbb;
+            margin-top: 4px;
+            line-height: 1.3;
+            overflow-x: hidden;
+            white-space: nowrap;
+        }
+        .marquee-track {
+            overflow-x: hidden;
+            width: 100%;
+        }
+        .marquee-content {
+            display: inline-block;
+            white-space: nowrap;
+            will-change: transform;
+        }
+        .preset-item:hover .marquee-content {
+            animation: marqueeScroll linear infinite;
+        }
+
+        /* ---------- ПОЛЯ ВВОДА ---------- */
+        .user-fields {
+            background: #0f0f18;
+            border-radius: 1.5rem;
+            padding: 1.2rem;
+            margin-bottom: 2rem;
+            border: 1px solid #2a2a3a;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+        }
+        .field-group {
+            flex: 1;
+            min-width: 180px;
+        }
+        .field-group label {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #b0b0d0;
+            margin-bottom: 0.3rem;
+            transition: color 0.2s ease;
+        }
+        /* подсветка заполненного поля */
+        .field-group label.filled {
+            color: #e94560;
+        }
+        .field-group input {
+            width: 100%;
+            background: #1c1c28;
+            border: 1px solid #2f2f3f;
+            border-radius: 1rem;
+            padding: 0.6rem 1rem;
+            color: white;
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+        .field-group input:focus {
+            border-color: #e94560;
+            outline: none;
+            background: #222235;
+        }
+
+        /* ---------- БЛОК ВЫВОДА ПРОМПТА ---------- */
+        .output {
+            margin-top: 2rem;
+            background: #0a0a10;
+            border-radius: 1.5rem;
+            border: 1px solid #2a2a3a;
+            overflow: hidden;
+        }
+        .output-header {
+            background: #111118;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #222;
+        }
+        .output-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #cdd6f4;
+        }
+        .top-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+            gap: 0.8rem;
+            margin-top: 0.5rem;
+        }
+        .copy-btn, .reset-all, .translate-btn, .save-btn, .random-btn {
+            background: #2c2c3a;
+            border: 1px solid #8a8aa6;
+            padding: 0.4rem 1.2rem;
+            border-radius: 2rem;
+            color: #eee;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s ease;
+        }
+        .copy-btn:hover, .reset-all:hover, .translate-btn:hover, .save-btn:hover, .random-btn:hover {
+            background: #3d3d55;
+        }
+        .copy-btn.has-presets {
+            background: #2c5a3a;
+            border: 1px solid #6aab7a;
+            color: #d0f0d0;
+        }
+        .copy-btn.has-presets:hover {
+            background: #3a7a4a;
+            border-color: #8acc9a;
+        }
+        .reset-all {
+            background: #1e1e2c;
+            border: 1px solid #e94560;
+            color: #e94560;
+        }
+        .reset-all:hover {
+            background: #e94560;
+            color: white;
+        }
+        /* активная кнопка "Сбросить всё" (есть выбранные пресеты) */
+        .reset-all.active {
+            background: #e94560;
+            color: white;
+        }
+        .translate-btn {
+            background: #252538;
+            border: 1px solid #8a8aa6;
+            color: #cdd6f4;
+        }
+        .translate-btn:hover {
+            background: #3a3a55;
+            border-color: #e94560;
+        }
+        .random-btn {
+            background: #2c2c3a;
+            border: 1px solid #8a8aa6;
+            color: #cdd6f4;
+        }
+        .random-btn:hover {
+            background: #3a3a55;
+            border-color: #e94560;
+        }
+        .second-row-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+            gap: 0.8rem;
+            padding: 1rem 1.5rem;
+            border-top: 1px solid #222;
+        }
+        .portal-btn {
+            background: #252538;
+            border: 1px solid #8a8aa6;
+            border-radius: 2rem;
+            padding: 0.4rem 1.2rem;
+            font-size: 0.8rem;
+            font-weight: normal;
+            color: #cdd6f4;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .portal-btn:hover {
+            background: #e9b35f;
+            border-color: #e9b35f;
+            color: #0c0c14;
+        }
+        #finalPrompt {
+            margin: 0;
+            padding: 1.5rem;
+            background: #010104;
+            color: #cdd6f4;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            width: 100%;
+            border: none;
+            resize: vertical;
+            outline: none;
+            line-height: 1.4;
+            transition: color 0.2s ease;
+        }
+        /* Стиль для изменённого промпта – яркий золотистый */
+        #finalPrompt.edited {
+            color: #e9b35f;
+        }
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.7rem;
+            color: #4a4a66;
+        }
+        footer a {
+            color: #8a8aa6;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        footer a:hover {
+            color: #e9b35f;
+            text-decoration: underline;
+        }
+        @media (max-width: 800px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ---------- ПЕРЕТАСКИВАЕМАЯ ИКОНКА ---------- */
+        #drag-icon {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 180px;
+            height: auto;
+            z-index: 10000;
+            cursor: grab;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: none;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+        }
+        #drag-icon:active {
+            cursor: grabbing;
+        }
+        #drag-icon svg {
+            width: 100%;
+            height: auto;
+            display: block;
+            pointer-events: none;
+        }
+
+        /* Индикатор внесённых изменений – тоже золотистый */
+        .decomposition-note {
+            font-size: 0.7rem;
+            margin-left: 1rem;
+            color: #8a8aa6;
+            font-style: normal;
+            letter-spacing: normal;
+            text-transform: none;
+            align-self: center;
+        }
+        .manual-indicator {
+            font-size: 0.7rem;
+            margin-left: 1rem;
+            color: #e9b35f;
+        }
+
+        /* Все кнопки заглавными буквами */
+        .top-buttons button,
+        .second-row-buttons button,
+        .reset-cat {
+            text-transform: uppercase;
+        }
+
+        /* ---------- СТИЛИ ДЛЯ БЛОКА АССИСТЕНТ ---------- */
+        .assistant-panel {
+            margin-top: 2rem;
+            background: #0a0a10;
+            border-radius: 1.5rem;
+            border: 1px solid #2a2a3a;
+            overflow: hidden;
+        }
+        .assistant-header {
+            background: #111118;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #2a2a3a;
+        }
+        .assistant-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: flex-start;
+        }
+        .assistant-btn {
+            background: #252538;
+            border: 1px solid #8a8aa6;
+            border-radius: 2rem;
+            padding: 0.4rem 1.2rem;
+            font-size: 0.8rem;
+            font-weight: normal;
+            color: #cdd6f4;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            font-family: inherit;
+        }
+        .assistant-btn:hover {
+            background: #3a3a55;
+            border-color: #e94560;
+        }
+        .assistant-btn.active {
+            background: #e94560;
+            border-color: #e94560;
+            color: white;
+        }
+        .assistant-content {
+            transition: all 0.3s ease-in-out;
+            background: #010104;
+            border-top: none;
+        }
+        .assistant-content iframe {
+            width: 100%;
+            height: 500px;
+            border: none;
+            display: block;
+            background: #010104;
+        }
+        .generator-container {
+            padding: 1.5rem;
+            color: #cdd6f4;
+        }
+        .generator-container textarea {
+            width: 100%;
+            background: #1c1c28;
+            border: 1px solid #2f2f3f;
+            border-radius: 1rem;
+            padding: 0.8rem;
+            color: white;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            resize: vertical;
+            margin-bottom: 1rem;
+        }
+        .generator-container button {
+            background: #2c5a3a;
+            border: 1px solid #6aab7a;
+            border-radius: 2rem;
+            padding: 0.4rem 1.2rem;
+            color: white;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .generator-container button:hover {
+            background: #3a7a4a;
+        }
+        .generator-result {
+            margin-top: 1rem;
+            background: #13131f;
+            border-radius: 1rem;
+            padding: 1rem;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 0.7rem;
+            max-height: 300px;
+            overflow: auto;
+        }
+        @media (max-width: 600px) {
+            .assistant-content iframe {
+                height: 400px;
+            }
+            .generator-container {
+                padding: 1rem;
+            }
+        }
+    </style>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+</head>
+<body>
+<div class="container">
+<h1 id="mainTitle">
+    IDESI · ПРОМПТ-МОНСТР
+</h1>
+    <div class="sub" id="subTitle">текстовый конструктор</div>
+
+    <!-- ПОЛЯ ВВОДА ПЕРСОНАЖА -->
+    <div class="user-fields">
+        <div class="field-group"><label id="characterLabel">ПЕРСОНАЖ (архетип)</label><input type="text" id="characterInput" placeholder=" архетип: маг/ воин/ изобретатель " value=""></div>
+        <div class="field-group"><label id="genderLabel">ПОЛ</label><input type="text" id="genderInput" placeholder=" мужской / женский / небинарный " value=""></div>
+        <div class="field-group"><label id="raceLabel">РАСА</label><input type="text" id="raceInput" placeholder=" азиат/ эльф/ орк/ дроу/ робот" value=""></div>
+        <div class="field-group"><label id="ageLabel">ВОЗРАСТ</label><input type="text" id="ageInput" placeholder=" молодой / взрослый / пожилой " value=""></div>
+    </div>
+
+    <!-- КОНТЕЙНЕР ДЛЯ КАТЕГОРИЙ С ПРЕСЕТАМИ -->
+    <div id="categoriesContainer" class="grid"></div>
+
+    <!-- БЛОК ВЫВОДА ПРОМПТА -->
+<div class="output">
+    <div class="output-header">
+        <h3>ФИНАЛЬНЫЙ ПРОМПТ <span id="editingHint" style="font-weight: normal;">| окно для редактирования</span><span id="manualEditBadge" class="manual-indicator"></span></h3>
+        <div class="top-buttons">
+            <button class="translate-btn" id="translateBtn">English</button>
+            <button class="save-btn" id="saveBtn">СОХРАНИТЬ</button>
+            <button class="random-btn" id="randomBtn">RANDOM</button>
+            <button class="reset-all" id="resetAllBtn">СБРОСИТЬ ВСЁ</button>
+            <button class="copy-btn" id="copyFinalBtn">КОПИРОВАТЬ</button>
+        </div>
+    </div>
+    <textarea id="finalPrompt" rows="18" placeholder="// Заполните поля и выберите пресеты..."></textarea>
+    <div class="second-row-buttons">
+        <button class="portal-btn" onclick="window.open('https://jayflow.ai', '_blank')">JayFlow.ai</button>
+        <button class="portal-btn" onclick="window.open('https://leonardo.ai', '_blank')">Leonardo.ai</button>
+        <button class="portal-btn" onclick="window.open('https://www.seaart.ai', '_blank')">SeaArt.ai</button>
+        <button class="portal-btn" onclick="window.open('https://vk.com/saiapin_andrei?w=wall808117921_133', '_blank')">VK · пост о конструкторе</button>
+<button class="portal-btn" id="hlsRadioBtn">▶</button>
+    </div>
+</div>
+
+<!-- НАЧАЛО БЛОКА "АССИСТЕНТ" -->
+<div class="assistant-panel">
+    <div class="assistant-header">
+        <div class="assistant-buttons">
+            <button class="assistant-btn" data-target="generator">ДЕКОМПОЗИЦИЯ</button>
+            <span id="decompositionNote" class="decomposition-note"
+                  data-ru="декомпозиция любого текстового описания на категории для трёхпланового построения пространства"
+                  data-en="decomposition of any text description into categories for three-plane space construction">
+            </span>
+        </div>
+    </div>
+    <div class="assistant-content" id="assistantContent" style="display: none;"></div>
+</div>
+<!-- КОНЕЦ БЛОКА АССИСТЕНТ -->
+
+    <footer>
+        made in <a href="https://chat.deepseek.com/" target="_blank" rel="noopener noreferrer">deepseek</a><br>
+        2026
+    </footer>
+</div>
+
+<!-- ПЕРЕТАСКИВАЕМАЯ ИКОНКА -->
+<div id="drag-icon">
+    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8000 6500" width="100%" height="100%" style="shape-rendering:geometricPrecision; text-rendering:geometricPrecision; image-rendering:optimizeQuality; fill-rule:evenodd; clip-rule:evenodd">
+        <defs><style type="text/css"><![CDATA[ .fil1 { fill:#1A1A1A } .fil3 { fill:#E1F2FF } .fil0 { fill:#E94560 } .fil2 { fill:#E8B05F; fill-rule:nonzero } ]]></style></defs>
+        <g id="Слой_x0020_1"><path class="fil0" d="M4957.03 3718.27c104.98,11.18 213.8,26.22 313.73,51.9 89.28,22.95 216.81,66.17 216.81,178.99 0,103.73 -105.76,151.52 -189.88,177.39 -104.57,32.15 -223.45,49.04 -331.96,61.98 -316.26,37.72 -647.35,47.16 -965.74,47.13 -204.25,-0.02 -409.06,-4.91 -612.98,-16.92 -137.24,-8.08 -277.47,-18.87 -414.69,-37.9l-0.04 288.32c-0.02,126.94 -102.98,229.92 -229.92,229.92 -126.94,0 -229.93,-102.99 -229.93,-229.93l0 -519.99c0,-112.82 127.53,-156.04 216.81,-178.99 99.92,-25.68 208.74,-40.72 313.72,-51.9l0 -10.38c0,-20.62 -6.67,-35.81 -21.85,-49.77 -15.18,-13.95 -30.88,-19.3 -51.43,-17.56 -9.09,0.77 -18.01,3.07 -26.35,6.77 -77.18,34.28 -166.94,9.49 -215.56,-59.57 -21.8,-30.95 -51.4,-55.67 -85.78,-71.57 -63.39,-29.33 -137.84,-25.98 -198.29,8.85 -77.82,44.85 -177.62,23.61 -230.44,-49.03 -53.47,-73.55 -140.45,-121.55 -226.68,-145.51 -109.37,-30.4 -236.54,-26.93 -343.31,12.76 -71.15,26.44 -149.81,5.1 -197.82,-53.7 -47.75,-58.46 -53.01,-140.39 -13.14,-204.48 294.21,-472.95 763.61,-811.26 1305.49,-940.72 64.83,-15.49 129.2,-4.26 184.96,32.24 55.78,36.52 91.8,91.04 103.53,156.66 4.55,25.46 10.13,50.69 16.7,75.63l0.01 -341.96c0,-118.53 75.93,-220.77 189.55,-254.69 113.23,-33.81 233.19,9.76 298.25,108.44l188.27 285.5 561.92 -0.03 188.21 -285.47c65.06,-98.68 185.02,-142.25 298.25,-108.44 113.63,33.92 189.55,136.16 189.55,254.69l0 341.97c6.58,-24.94 12.16,-50.17 16.71,-75.64 11.73,-65.62 47.75,-120.14 103.52,-156.65 55.77,-36.51 120.14,-47.74 184.97,-32.25 541.88,129.46 1011.28,467.77 1305.49,940.72 39.87,64.09 34.61,146.02 -13.14,204.48 -48.01,58.8 -126.67,80.14 -197.82,53.7 -106.77,-39.69 -233.94,-43.16 -343.31,-12.76 -86.23,23.96 -173.21,71.96 -226.68,145.51 -52.82,72.65 -152.63,93.88 -230.45,49.03 -60.45,-34.83 -134.9,-38.18 -198.28,-8.85 -34.38,15.9 -63.98,40.62 -85.78,71.57 -48.62,69.06 -138.38,93.85 -215.56,59.57 -8.34,-3.7 -17.26,-6 -26.35,-6.77 -20.55,-1.74 -36.25,3.61 -51.43,17.56 -15.18,13.95 -21.86,29.14 -21.86,49.76l0 10.39z"/><g><path class="fil1" d="M5387.57 3949.18c0,124.81 -693.97,186.77 -1387.57,186.5 -417.29,0.17 -834.66,-22.2 -1101.01,-67.23 -6.87,-1.15 -13.24,0.59 -18.56,5.09 -5.32,4.49 -8.1,10.48 -8.1,17.45l0 378.18 -0.05 0c0,71.75 -58.17,129.93 -129.92,129.93 -71.74,0 -129.93,-58.18 -129.93,-129.93l0 -519.99c0,-63.39 207.94,-109.53 509.85,-138.35 11.77,-1.12 20.68,-10.92 20.68,-22.74l0 -80.18c0.01,-48.63 -18.38,-90.49 -54.19,-123.4 -35.81,-32.9 -79.07,-47.68 -127.53,-43.57 -20.35,1.72 -40.11,6.85 -58.5,15.02 -33.57,14.91 -72.06,4.28 -93.21,-25.75 -31.67,-44.98 -74.83,-81.29 -125.55,-104.76 -94.48,-43.71 -202.68,-37.47 -290.21,12.97 -33.89,19.53 -76.62,10.44 -99.63,-21.2 -61.12,-84.07 -160.5,-149.62 -280.78,-183.05 -127.92,-35.55 -276.82,-32.24 -404.93,15.37 -31.09,11.56 -64.55,2.48 -85.53,-23.21 -20.97,-25.68 -23.2,-60.26 -5.68,-88.41 279.69,-449.62 726.4,-772.67 1243.82,-896.28 38.06,-9.1 74.2,-2.79 106.95,18.65 32.75,21.44 52.98,52.05 59.86,90.58 26.99,151 86.41,293.88 173.53,418.95 5.8,8.33 15.91,11.78 25.6,8.74 9.68,-3.04 16,-11.65 16,-21.8l0.02 -689.81c0,-74.34 46.9,-137.57 118.16,-158.87 71.22,-21.24 145.19,5.57 186.15,67.66l188.92 286.55c18.6,28.18 47.72,43.91 81.45,43.91l282.32 0 282.32 0c33.73,0 62.84,-15.73 81.45,-43.91l188.92 -286.55c40.96,-62.09 114.93,-88.9 186.15,-67.66 71.26,21.3 118.16,84.53 118.16,158.87l0.01 689.81c0,10.15 6.33,18.76 16.01,21.8 9.68,3.04 19.8,-0.41 25.6,-8.74 87.11,-125.07 146.54,-267.95 173.53,-418.95 6.88,-38.53 27.11,-69.14 59.86,-90.58 32.74,-21.44 68.88,-27.75 106.95,-18.65 517.42,123.61 964.13,446.66 1243.82,896.28 17.52,28.15 15.29,62.73 -5.68,88.41 -20.98,25.69 -54.44,34.77 -85.53,23.21 -128.11,-47.61 -277.01,-50.92 -404.93,-15.37 -120.28,33.43 -219.66,98.98 -280.78,183.05 -23.01,31.64 -65.74,40.73 -99.64,21.2 -87.52,-50.44 -195.72,-56.68 -290.2,-12.97 -50.72,23.47 -93.88,59.78 -125.55,104.76 -21.15,30.03 -59.64,40.66 -93.21,25.75 -18.39,-8.17 -38.15,-13.3 -58.5,-15.02 -48.46,-4.11 -91.72,10.67 -127.53,43.57 -35.81,32.91 -54.2,74.77 -54.2,123.4l0.01 80.18c0,11.82 8.91,21.62 20.68,22.74 301.91,28.82 509.85,74.96 509.85,138.35zm-1651.86 -203.84c-107.29,0 -195.79,80.5 -208.44,184.38 -0.82,6.72 1.09,12.82 5.6,17.91 4.48,5.06 10.32,7.69 17.1,7.69l371.48 0c6.78,0 12.63,-2.63 17.11,-7.69 4.5,-5.09 6.41,-11.19 5.6,-17.91 -12.65,-103.88 -101.18,-184.38 -208.45,-184.38zm528.57 0c107.29,0 195.8,80.5 208.44,184.38 0.82,6.72 -1.09,12.82 -5.59,17.91 -4.48,5.06 -10.32,7.69 -17.11,7.69l-371.47 0c-6.79,0 -12.63,-2.63 -17.11,-7.69 -4.5,-5.09 -6.42,-11.19 -5.6,-17.91 12.65,-103.88 101.17,-184.38 208.44,-184.38z"/><g><path class="fil2" d="M3699.32 3004.98c23.48,23.07 55.69,37.34 90.87,37.34 35.23,0 67.57,-14.54 90.98,-38.04 22.97,-23.21 37.47,-55.18 37.47,-90.92 0,-35.37 -14.64,-67.35 -37.9,-90.36 -23.35,-23.21 -55.83,-37.66 -90.55,-37.66 -35.18,0 -67.76,14.32 -91.3,37.86 -23.07,23.09 -37.66,55.16 -37.66,91.09 0,35.43 14.65,67.44 38.09,90.69z"/><path class="fil2" d="M4124.82 3004.98c23.48,23.07 55.69,37.34 90.86,37.34 35.23,0 67.58,-14.54 90.98,-38.04 22.97,-23.21 37.47,-55.18 37.47,-90.92 0,-35.37 -14.63,-67.21 -37.9,-90.36 -23.48,-23.21 -55.77,-37.66 -90.55,-37.66 -35.31,0 -67.75,14.32 -91.29,37.86 -23.07,23.09 -37.69,55.16 -37.69,91.09 0,35.43 14.68,67.44 38.12,90.69z"/></g></g><path class="fil3" d="M3735.71 3745.34c-107.29,0 -195.79,80.51 -208.44,184.38 -0.82,6.72 1.1,12.81 5.6,17.91 4.48,5.07 10.32,7.7 17.1,7.7l371.47 0c6.8,0 12.63,-2.63 17.12,-7.7 4.5,-5.1 6.4,-11.19 5.59,-17.91 -12.64,-103.87 -101.17,-184.38 -208.44,-184.38zm528.58 0c107.29,0 195.79,80.51 208.44,184.38 0.82,6.72 -1.1,12.81 -5.6,17.91 -4.48,5.07 -10.32,7.7 -17.1,7.7l-371.49 0c-6.78,0 -12.61,-2.63 -17.1,-7.7 -4.5,-5.1 -6.42,-11.19 -5.59,-17.91 12.64,-103.87 101.17,-184.38 208.44,-184.38z"/></g>
+    </svg>
+</div>
+
+<script>
+    // ======================= 1. ДАННЫЕ КАТЕГОРИЙ (ПРЕСЕТЫ) =======================
+    const categoriesData = [
+    {
+        nameRu: "[1] СТИЛЬ",
+        nameEn: "[1] STYLE",
+        marquee: true,
+        presets: [
+            { labelRu: "[1|1] Гуашь / Матовая иллюстрация", labelEn: "[1|1] Gouache / Matte illustration", descRu: "Плоские цветовые пятна с лёгким зерном, мягкие переходы, отсутствие бликов. Roughness 0.9–1.0, Specular 0.1, Subsurface 0.05. Матовая бумажная фактура.", descEn: "Flat color spots with slight grain, soft transitions, no sharp highlights. Roughness 0.9–1.0, Specular 0.1, Subsurface 0.05. Matte, paper-like." },
+            { labelRu: "[2|1] Деревянная марионетка", labelEn: "[2|1] Wooden puppet", descRu: "Сегментированные сочленения, фактура тонированного дерева. Roughness 0.6 с маской потёртостей, Specular 0.4, Anisotropic 0.2. Древесные волокна и царапины.", descEn: "Segmented joints, stained wood texture. Roughness 0.6 with wear mask, Specular 0.4, Anisotropic 0.2. Wood grain and scratches." },
+            { labelRu: "[3|1] Воксельный / Кубический конструктор", labelEn: "[3|1] Voxel / Cubic constructor", descRu: "Объекты из одинаковых кубов, строгая сетка, нет сглаженных поверхностей. Roughness 0.5–0.7, Specular 0.2. AO по граням.", descEn: "Objects made of identical cubes, strict grid, no smooth surfaces. Roughness 0.5–0.7, Specular 0.2. Edge ambient occlusion." },
+            { labelRu: "[4|1] Угольный набросок / Концепт-арт", labelEn: "[4|1] Charcoal sketch / Concept art", descRu: "Хаотичная штриховка, размытые линии, эффект растушёвки. Roughness 0.95, Specular 0.0. Normal map с шумом штрихов, Emission 0.2, Subsurface 0.1. Ворсистая поверхность.", descEn: "Chaotic hatching, blurred lines, smudge effect. Roughness 0.95, Specular 0.0. Hatching noise normal map, Emission 0.2, Subsurface 0.1. Fuzzy surface." },
+            { labelRu: "[5|1] Голографическая фольга / Переливчатый пластик", labelEn: "[5|1] Holographic foil / Iridescent plastic", descRu: "Радужные переливы от угла обзора, гладкие формы. Metallic 1.0, Roughness 0.2–0.4, Anisotropic 0.8, Clearcoat 1.0. Радужный градиент в отражениях.", descEn: "Rainbow iridescence with viewing angle, smooth forms. Metallic 1.0, Roughness 0.2–0.4, Anisotropic 0.8, Clearcoat 1.0. Rainbow gradient in reflections." },
+            { labelRu: "[6|1] Глитч / Датамос", labelEn: "[6|1] Glitch / Datamosh", descRu: "Смещённые пиксельные блоки, разрыв цветовых каналов, артефакты. Roughness 0.4, Metallic 0.0, Emission 0.8. Маска случайных блоков, normal map с горизонтальными разрывами.", descEn: "Displaced pixel blocks, color channel shifts, compression artifacts. Roughness 0.4, Metallic 0.0, Emission 0.8. Random block mask, normal map with horizontal tears." },
+            { labelRu: "[7|1] Бумажная скульптура / Киригами", labelEn: "[7|1] Paper sculpture / Kirigami", descRu: "Тонкие листы бумаги, согнутые под углами, видимые торцы. Roughness 0.85, Specular 0.1, Subsurface 0.15. Чёткие 1-пиксельные линии на гранях, текстура крафт-бумаги.", descEn: "Thin folded paper sheets, visible edges. Roughness 0.85, Specular 0.1, Subsurface 0.15. Sharp 1-pixel edge lines, kraft paper texture." },
+            { labelRu: "[8|1] Лава-лампа / Жидкая термопластика", labelEn: "[8|1] Lava lamp / Liquid thermoplastic", descRu: "Тягучие каплевидные формы, медленная деформация, пузырьки. SSS 0.6, Roughness 0.3, Metallic 0.0. Стеклянная оболочка IOR 1.5, градиентная текстура с частицами.", descEn: "Viscous droplet shapes, slow deformation, bubbles. SSS 0.6, Roughness 0.3, Metallic 0.0. Glass shell IOR 1.5, gradient texture with floating particles." },
+            { labelRu: "[9|1] Гравюра на картоне / Штриховая резьба", labelEn: "[9|1] Cardboard engraving / Hatching carving", descRu: "Белые линии на чёрном фоне, высокая контрастность, параллельная штриховка. Specular 0.0, Roughness 1.0. Ramp-шейдер на 2 тона, emission-штрихи через нормали.", descEn: "White lines on black background, high contrast, parallel hatching. Specular 0.0, Roughness 1.0. 2-tone ramp shader, emission strokes via normals." },
+            { labelRu: "[10|1] Кристалл / Огранённый самоцвет", labelEn: "[10|1] Crystal / Faceted gemstone", descRu: "Резкие многогранные формы, внутренние отражения и преломления. Metallic 0.0, Specular 0.9, Roughness 0.1, Transparency 0.7, IOR 2.4. Дисперсия (радужный блеск на гранях).", descEn: "Sharp faceted forms, internal reflections and refraction. Metallic 0.0, Specular 0.9, Roughness 0.1, Transparency 0.7, IOR 2.4. Dispersion (rainbow edge sparkle)." },
+            { labelRu: "[11|1] Эмалевый значок / Твёрдая эмаль", labelEn: "[11|1] Enamel pin / Hard enamel", descRu: "Плоские заливки цветов, разделённые металлическим контуром. Clearcoat 0.9, Roughness 0.2, Metallic 0.7 (только контур). Нормали с выдавленным контуром 0.3 мм.", descEn: "Flat color fills separated by metal outline. Clearcoat 0.9, Roughness 0.2, Metallic 0.7 (outline only). Normals with embossed 0.3 mm contour." },
+            { labelRu: "[12|1] Пыльная ретро-фотография / Винтаж", labelEn: "[12|1] Dusty retro photo / Vintage", descRu: "Блёклые тона, зернистость, виньетирование, царапины. Roughness 0.8, Specular 0.05. Процедурная пыль, цветокоррекция в сепию/циан, размытие краёв.", descEn: "Faded tones, grain, vignetting, scratches. Roughness 0.8, Specular 0.05. Procedural dust, sepia/cyan color grading, edge blur." },
+            { labelRu: "[13|1] Надувная игрушка / Бамбл-гум", labelEn: "[13|1] Inflatable toy / Bumble-gum", descRu: "Полые надувные формы, видимые швы и клапаны, насыщенные пастельные тона. Roughness 0.3, Specular 0.5, SSS 0.2. Чёткие линии шва с тенью.", descEn: "Hollow inflatable forms, visible seams and valves, saturated pastels. Roughness 0.3, Specular 0.5, SSS 0.2. Sharp seam lines with shadow." },
+            { labelRu: "[14|1] Нуар / Чёрно-белое кино", labelEn: "[14|1] Noir / Black-and-white cinema", descRu: "Резкие тени, высокий контраст, дымка. Альбедо — градации серого. Roughness 0.6 (плёночная зернистость), Specular 0.4. Монохромные отражения, объёмный свет «лучей прожектора».", descEn: "Sharp shadows, high contrast, haze. Albedo in grayscale. Roughness 0.6 (film grain), Specular 0.4. Monochrome reflections, volumetric spotlight rays." },
+            { labelRu: "[15|1] Школьная доска / Меловой рисунок", labelEn: "[15|1] Chalkboard / Chalk drawing", descRu: "Матовый тёмно-зелёный/чёрный фон, меловые штрихи с размытием. Roughness 0.95, Specular 0.0. Эмиссия у линий, текстура меловой крупицы и разводов от ластика.", descEn: "Matte dark green/black background, chalk strokes with blur. Roughness 0.95, Specular 0.0. Emission on lines, chalk grain and eraser smudge texture." },
+            { labelRu: "[16|1] Таксидермия / Музей естествознания", labelEn: "[16|1] Taxidermy / Natural history museum", descRu: "Матовые поверхности старых чучел, стеклянные глаза, выцветший мех/перья. Roughness 0.7 (мех: anisotropic 0.4). Глаза: Metallic 0.9, Roughness 0.1. SSS для кожи и воска, пыль.", descEn: "Matte old taxidermy, glass eyes, faded fur/feathers. Roughness 0.7 (fur: anisotropic 0.4). Eyes: Metallic 0.9, Roughness 0.1. SSS for skin and wax, dust." },
+            { labelRu: "[17|1] Витраж / Соборный", labelEn: "[17|1] Stained glass / Cathedral", descRu: "Сегментированные поверхности с тёмным свинцовым контуром, светящиеся фрагменты. Transmission 0.8, Roughness 0.4. Каждый фрагмент — независимая эмиссия. Нормали с выступающими границами.", descEn: "Segmented surfaces with dark lead outline, glowing fragments. Transmission 0.8, Roughness 0.4. Each fragment has independent emission. Normals with raised borders." },
+            { labelRu: "[18|1] Винил / Проигрыватель пластинок", labelEn: "[18|1] Vinyl / Record player", descRu: "Глянцевые чёрные диски, микроскопические дорожки, круговые блики. Roughness 0.15, Metallic 0.8, Anisotropic 0.9 (по кругу). Нормали — концентрические бороздки.", descEn: "Glossy black records, microscopic grooves, circular highlights. Roughness 0.15, Metallic 0.8, Anisotropic 0.9 (circular). Normals with concentric grooves." },
+            { labelRu: "[19|1] Гипс / Античная статуя", labelEn: "[19|1] Plaster / Ancient statue", descRu: "Матовый белый/светло-серый, мелкозернистая фактура, мягкие тени. Roughness 0.85, Specular 0.05, Subsurface 0.1. Лёгкая шершавость (noise 0.02). Нейтральный цвет с тёплым/холодным оттенком.", descEn: "Matte white/light gray, fine grain, soft shadows. Roughness 0.85, Specular 0.05, Subsurface 0.1. Slight roughness noise 0.02. Neutral color with warm/cool tint." },
+            { labelRu: "[20|1] Конфета / Прозрачный мармелад", labelEn: "[20|1] Candy / Transparent gummy", descRu: "Жевательная текстура, яркие полупрозрачные цвета, пузырьки воздуха. SSS 0.7, Roughness 0.2, Specular 0.6, Transparency 0.5, IOR 1.45. Clearcoat 0.8 (сахарная корка).", descEn: "Chewy texture, bright translucent colors, air bubbles. SSS 0.7, Roughness 0.2, Specular 0.6, Transparency 0.5, IOR 1.45. Clearcoat 0.8 (sugar crust)." },
+            { labelRu: "[21|1] Пластилиновый / Матовый винил", labelEn: "[21|1] Plasticine / Matte vinyl", descRu: "Упрощённые пухлые формы, отсутствие острых углов. Roughness 0.8–1.0, Specular 0.0. Мягкое подповерхностное рассеивание (SSS) для эффекта софт-тач пластика.", descEn: "Simplified chubby forms, no sharp corners. Roughness 0.8–1.0, Specular 0.0. Soft subsurface scattering for soft-touch plastic feel." },
+            { labelRu: "[22|1] Корпоративный минимализм", labelEn: "[22|1] Corporate minimalism", descRu: "Экстремальный гротеск, длинные конечности, крошечные головы. Плоские заливки чистыми пастельными или неоновыми цветами. Без микрорельефа, минимальные градиенты теней.", descEn: "Extreme grotesque, long limbs, tiny heads. Flat fills with clean pastel or neon colors. No micro-detail, minimal shadow gradients." },
+            { labelRu: "[23|1] Коллекционная виниловая игрушка", labelEn: "[23|1] Collectible vinyl toy", descRu: "Чёткий силуэт (Funko Pop, KAWS), голова до 50% объёма. Полуматовый (Roughness 0.4–0.6) с размытыми бликами. Идеально гладкая текстура заводского литья.", descEn: "Clear silhouette (Funko Pop, KAWS), head up to 50% of volume. Semi-matte (Roughness 0.4–0.6) with soft highlights. Perfectly smooth factory-cast texture." },
+            { labelRu: "[24|1] Паксаровский стиль (Pixar / Disney)", labelEn: "[24|1] Pixar style (Pixar / Disney)", descRu: "Огромные выразительные глаза, детальная мимика, проработанные волосы/шерсть. Сложные PBR-материалы: глубокий SSS для кожи, текстура волокон тканей.", descEn: "Huge expressive eyes, detailed facial expressions, intricate hair/fur. Complex PBR materials: deep SSS for skin, fabric fiber texture." },
+            { labelRu: "[25|1] Низкополигональный стиль", labelEn: "[25|1] Low-poly style", descRu: "Геометрия без сглаживания, чётко видимые полигоны, кубы или треугольники. Полностью матовые шейдеры. Часто запеченный свет в текстуры.", descEn: "Unsmooth geometry, clearly visible polygons, cubes or triangles. Fully matte shaders. Often baked lighting into textures." },
+            { labelRu: "[26|1] Аниме и комикс стиль (Cel-Shading)", labelEn: "[26|1] Anime & comic style (Cel-Shading)", descRu: "3D-модель выглядит как плоский 2D-рисунок. Ступенчатый градиент тени с жёсткой границей. Часто добавляется чёрная обводка контуров.", descEn: "3D model looks like flat 2D drawing. Stepped shadow gradient with hard edge. Often outlined with black contour lines." },
+            { labelRu: "[27|1] Ручная раскраска", labelEn: "[27|1] Hand-painted", descRu: "Весь объём, свет и тени нарисованы вручную на текстуре. Шейдер Unlit (без освещения) или Emission. Объём только за счёт нарисованных теней.", descEn: "All volume, light and shadow hand-painted on texture. Unlit shader (no lighting) or Emission. Volume achieved only through painted shadows." },
+            { labelRu: "[28|1] Кинематографичный фотореализм", labelEn: "[28|1] Cinematic photorealism", descRu: "Абсолютное копирование физического мира, поры кожи, морщины. Сложные PBR-материалы, текстуры 8K+, анизотропия волос, микро-царапины и пыль.", descEn: "Absolute copy of physical world, skin pores, wrinkles. Complex PBR materials, 8K+ textures, hair anisotropy, micro-scratches and dust." },
+            { labelRu: "[29|1] Архитектурный и предметный фотореализм", labelEn: "[29|1] Architectural & product photorealism", descRu: "Идеальная геометрия, точность размеров и физика материалов. Акцент на честные оптические свойства: IOR стекла, Clearcoat лака, физически корректное поглощение тканей.", descEn: "Perfect geometry, dimensional accuracy, physical material properties. Focus on honest optics: glass IOR, clearcoat lacquer, physically correct fabric absorption." },
+            { labelRu: "[30|1] Киберпанк / Футуристичный реализм", labelEn: "[30|1] Cyberpunk / Futuristic realism", descRu: "Перегрузка деталями: провода, импланты, неон. Контраст грубых матовых тканей и идеального глянца карбона/хрома. Emission на неоновых панелях.", descEn: "Overloaded with details: wires, implants, neon. Contrast between rough matte fabrics and perfect gloss of carbon/chrome. Emission on neon panels." },
+            { labelRu: "[31|1] Ностальгический low-poly (PS1)", labelEn: "[31|1] Nostalgic low-poly (PS1)", descRu: "Экстремально низкое количество полигонов. Текстуры ультра-низкого разрешения (256x256) с пикселизацией. Фильтрация текстур — Nearest Neighbor. Освещение запечено в Vertex Color.", descEn: "Extremely low polygon count. Ultra-low-res textures (256x256) with pixelation. Texture filtering: Nearest Neighbor. Lighting baked into vertex colors." },
+            { labelRu: "[32|1] Имитация кукольной анимации (Stop-Motion)", labelEn: "[32|1] Stop-motion imitation", descRu: "Неровности геометрии, отпечатки пальцев, текстура пластилина/войлока. Полуматовые, шероховатые (Roughness 0.5–0.7). Процедурный шум в нормалях. Анимация с 12 fps.", descEn: "Geometry unevenness, fingerprints, plasticine/felt texture. Semi-matte, rough (Roughness 0.5–0.7). Procedural noise in normals. Animation at 12 fps." },
+            { labelRu: "[33|1] Стиль «Человек-паук: Паутина вселенных»", labelEn: "[33|1] Spider-Verse style", descRu: "Сочетание 3D-геометрии с элементами плоского 2D-комикса. Штриховка, точки полутонов (halftone), чёрные линии контуров. Хроматическая аберрация вместо Depth of Field.", descEn: "Mix of 3D geometry with flat 2D comic elements. Hatching, halftone dots, black contour lines. Chromatic aberration instead of Depth of Field." },
+            { labelRu: "[34|1] Высокотехнологичный глянец / Премиальная распаковка", labelEn: "[34|1] High-tech gloss / Premium unboxing", descRu: "Идеально гладкие поверхности, хромированные акценты, глубокая чернота. Metallic 0.95–1.0, Roughness 0.05–0.1, Clearcoat 1.0, IOR 2.0, Anisotropic 0.7. HDRI с ч/б студийным светом.", descEn: "Perfectly smooth surfaces, chrome accents, deep black. Metallic 0.95–1.0, Roughness 0.05–0.1, Clearcoat 1.0, IOR 2.0, Anisotropic 0.7. HDRI with black/white studio light." },
+            { labelRu: "[35|1] Мягкая продуктовая студия / Минималистичная косметика", labelEn: "[35|1] Soft product studio / Minimalist cosmetics", descRu: "Сглаженные «пирожные» формы, рассеянный молочный свет, пастельные тона. Roughness 0.3–0.4, SSS 0.25, Specular 0.3. Мелкий пудровый шум (noise 0.01).", descEn: "Smooth cupcake-like forms, diffused milky light, pastel tones. Roughness 0.3–0.4, SSS 0.25, Specular 0.3. Fine powdery noise (0.01)." },
+            { labelRu: "[36|1] Ювелирный блеск / Алмазная россыпь", labelEn: "[36|1] Jewelry sparkle / Diamond scatter", descRu: "Экстремальный блеск, звёздчатые блики. Metallic 1.0, Roughness 0.02, Specular 1.0, Transmission 0.3 (камни), Dispersion 0.2, Anisotropic 0.9. IOR 2.4 для алмазов. Normal map с мелкой гранью.", descEn: "Extreme sparkle, star-like highlights. Metallic 1.0, Roughness 0.02, Specular 1.0, Transmission 0.3 (gems), Dispersion 0.2, Anisotropic 0.9. IOR 2.4 for diamonds. Normal map with fine facets." },
+            { labelRu: "[37|1] Фуд-порн / Гиперреалистичная кулинария", labelEn: "[37|1] Food porn / Hyperrealistic cuisine", descRu: "Сочные текстуры, глянцевые глазури, пар, капли воды. Roughness: хлеб 0.6, глазурь 0.15, мясо 0.4 с SSS 0.3. Specular 0.7. Процедурный бамп (капли, поры), Clearcoat для соуса.", descEn: "Juicy textures, glossy glazes, steam, water droplets. Roughness: bread 0.6, glaze 0.15, meat 0.4 with SSS 0.3. Specular 0.7. Procedural bump (droplets, pores), Clearcoat for sauce." },
+            { labelRu: "[38|1] Голографический интерфейс / Футуристическая реклама", labelEn: "[38|1] Holographic interface / Futuristic ad", descRu: "Полупрозрачные синие/циановые панели, линии сетки. Metallic 0.0, Roughness 0.2, Specular 0.8, Transmission 0.6, Emission 0.5 (голубой/пурпурный). Наложены шестиугольные паттерны, IOR 1.0.", descEn: "Semi-transparent blue/cyan panels, grid lines. Metallic 0.0, Roughness 0.2, Specular 0.8, Transmission 0.6, Emission 0.5 (blue/purple). Hexagon patterns overlaid, IOR 1.0." },
+            { labelRu: "[39|1] Жидкий металл", labelEn: "[39|1] Liquid metal", descRu: "Плавные текучие формы, отсутствие острых граней, хаотичные отражения. Metallic 0.95–1.0, Roughness 0.1–0.3 с шумом, Anisotropic 0.6. HDRI с контрастным студийным светом. Бамп в виде плавных волн.", descEn: "Smooth fluid forms, no sharp edges, chaotic reflections. Metallic 0.95–1.0, Roughness 0.1–0.3 with noise, Anisotropic 0.6. HDRI with contrast studio light. Bump as smooth waves." },
+            { labelRu: "[40|1] Мятный фреш", labelEn: "[40|1] Mint fresh", descRu: "Сочные пастельные мятные и ментоловые оттенки, небольшой глянец как глазурь. Roughness 0.25–0.35, Specular 0.5, Subsurface 0.1, Clearcoat 0.7. Альбедо — бирюзовый, мятно-зелёный, белый.", descEn: "Juicy pastel mint and menthol shades, slight glaze-like gloss. Roughness 0.25–0.35, Specular 0.5, Subsurface 0.1, Clearcoat 0.7. Albedo: turquoise, mint-green, white." },
+            { labelRu: "[41|1] Сухой мел", labelEn: "[41|1] Dry chalk", descRu: "Шероховатые бархатистые поверхности, приглушённые цвета, отсутствие бликов. Roughness 0.9–1.0, Specular 0.0, Metallic 0.0. Альбедо с высоким содержанием белого, мелкозернистый шум (noise 0.03). Никаких отражений.", descEn: "Rough velvety surfaces, muted colors, no highlights. Roughness 0.9–1.0, Specular 0.0, Metallic 0.0. Albedo with high white content, fine grain noise (0.03). No reflections." }
+        ]
+    },
+    {
+        nameRu: "[2] БАЗОВАЯ ПЛОСКОСТЬ (опора под ногами персонажа)",
+        nameEn: "[2] BASE PLANE (the support under the character's feet)",
+        marquee: true,
+        presets: [
+            { labelRu: "[1|2] Каменный пол (Stone floor)", labelEn: "[1|2] Stone floor", descRu: "Крупный каменный пол, состаренные плиты, глубокие стыки, матовая поверхность.", descEn: "Large stone floor, aged slabs, deep joints, matte surface" },
+            { labelRu: "[2|2] Деревянный настил (Wooden deck)", labelEn: "[2|2] Wooden deck", descRu: "Состаренный деревянный настил из досок, видимые сучки, трещины, тёплая древесная текстура.", descEn: "Aged wooden deck planks, visible knots, cracks, warm wood texture" },
+            { labelRu: "[3|2] Плиточный пол (Tile floor)", labelEn: "[3|2] Tile floor", descRu: "Квадратная керамическая плитка, чёткие швы, сатинированная поверхность.", descEn: "Square ceramic tile floor, clean grout lines, satin finish" },
+            { labelRu: "[4|2] Бумажный пол (Paper floor)", labelEn: "[4|2] Paper floor", descRu: "Поверхность из крафт-бумаги, лёгкие заломы, матовая фактура, тёплый бежевый оттенок.", descEn: "Kraft paper surface, slight creases, matte texture, warm beige tone" },
+            { labelRu: "[5|2] Зеркальный пол (Mirror floor)", labelEn: "[5|2] Mirror floor", descRu: "Идеально гладкий полированный пол, полное зеркальное отражение, холодный блеск.", descEn: "Perfectly smooth polished floor, full mirror reflection, cold sparkle" },
+            { labelRu: "[6|2] Металлическая решётка (Metal grating)", labelEn: "[6|2] Metal grating", descRu: "Индустриальная металлическая решётка, ячеистая поверхность, свет просачивается снизу.", descEn: "Industrial metal grating, open mesh surface, light seeping from below" },
+            { labelRu: "[7|2] Белый бумажный пол (White paper floor)", labelEn: "[7|2] White paper floor", descRu: "Идеально белая бумажная поверхность, чистая, без фактуры, максимально светлая.", descEn: "Perfectly white paper surface, clean, textureless, maximally bright" },
+            { labelRu: "[8|2] Стеклянный пол (Glass floor)", labelEn: "[8|2] Glass floor", descRu: "Прозрачный стеклянный пол с подсветкой, гладкая блестящая поверхность, холодный свет.", descEn: "Transparent glass floor with backlight, smooth glossy surface, cold light" },
+            { labelRu: "[9|2] Картонный пол (Cardboard floor)", labelEn: "[9|2] Cardboard floor", descRu: "Поверхность из грубого картона, волокнистая текстура, тёплый коричневый оттенок.", descEn: "Rough cardboard surface, fibrous texture, warm brown shade" },
+            { labelRu: "[10|2] Мраморный пол (Marble floor)", labelEn: "[10|2] Marble floor", descRu: "Полированный мраморный пол, роскошные прожилки, глубокий блеск, холодный камень.", descEn: "Polished marble floor, luxurious veining, deep gloss, cold stone" },
+            { labelRu: "[11|2] Металлический пол (Metal floor)", labelEn: "[11|2] Metal floor", descRu: "Полированная стальная плита, индустриальный металлический блеск, чёткие отражения.", descEn: "Polished steel plate, industrial metallic sheen, clear reflections" },
+            { labelRu: "[12|2] Пыльный пол (Dusty floor)", labelEn: "[12|2] Dusty floor", descRu: "Старый деревянный пол, покрытый пылью, выцветшие доски, царапины и потёртости.", descEn: "Old dusty wooden floor, faded planks, scratches and wear" },
+            { labelRu: "[13|2] Надувной пол (Inflatable floor)", labelEn: "[13|2] Inflatable floor", descRu: "Надувная виниловая поверхность, яркий цвет, видимые швы, лёгкая деформация.", descEn: "Inflatable vinyl surface, bright color, visible seams, slight deformation" },
+            { labelRu: "[14|2] Бетонный пол (Concrete floor)", labelEn: "[14|2] Concrete floor", descRu: "Гладкий серый бетон, матовая индустриальная поверхность, монолитная плита.", descEn: "Smooth gray concrete, matte industrial surface, monolithic slab" },
+            { labelRu: "[15|2] Школьный пол (Classroom floor)", labelEn: "[15|2] Classroom floor", descRu: "Старый деревянный пол школьного класса, потёртый, с меловыми следами, тёплый.", descEn: "Old classroom wooden floor, worn, with chalk marks, warm" },
+            { labelRu: "[16|2] Музейный паркет (Museum parquet)", labelEn: "[16|2] Museum parquet", descRu: "Классический паркет «ёлочка», полированная древесина, элегантный винтажный стиль.", descEn: "Classic herringbone parquet, polished wood, elegant vintage style" },
+            { labelRu: "[17|2] Свинцовый пол (Lead floor)", labelEn: "[17|2] Lead floor", descRu: "Матовый серый свинцовый пол, тяжёлый металл, мягкие отражения, тёмная патина.", descEn: "Matte gray lead flooring, heavy metal, soft reflections, dark patina" },
+            { labelRu: "[18|2] Виниловый пол (Vinyl floor)", labelEn: "[18|2] Vinyl floor", descRu: "Глянцевый чёрный виниловый пол, глубокие зеркальные отражения, полированная поверхность.", descEn: "Glossy black vinyl floor, deep mirror reflections, polished surface" },
+            { labelRu: "[19|2] Гипсовый пол (Plaster floor)", labelEn: "[19|2] Plaster floor", descRu: "Матовая гипсовая поверхность, мелкозернистая фактура, нейтральный белый цвет.", descEn: "Matte plaster surface, fine-grained texture, neutral white" },
+            { labelRu: "[20|2] Кондитерский стол (Confectionery table)", labelEn: "[20|2] Confectionery table", descRu: "Блестящая металлическая поверхность стола, сахарные следы, яркий свет, чистота.", descEn: "Shiny metal table surface, sugar traces, bright light, cleanliness" },
+            { labelRu: "[21|2] Пластилиновый пол (Plasticine floor)", labelEn: "[21|2] Plasticine floor", descRu: "Мягкая пластилиновая поверхность, пастельные тона, лёгкая деформация, матовость.", descEn: "Soft plasticine surface, pastel tones, slight deformation, matte" },
+            { labelRu: "[22|2] Офисный пол (Office floor)", labelEn: "[22|2] Office floor", descRu: "Светлый ламинат, минималистичный дизайн, чистые линии, нейтральный стиль.", descEn: "Light laminate flooring, minimalist design, clean lines, neutral style" },
+            { labelRu: "[23|2] Витринный пол (Showcase floor)", labelEn: "[23|2] Showcase floor", descRu: "Глянцевый белый пол, яркое студийное освещение, идеальные чистые отражения.", descEn: "Glossy white floor, bright studio lighting, perfect clean reflections" },
+            { labelRu: "[24|2] Съёмочный павильон (Studio floor)", labelEn: "[24|2] Studio floor", descRu: "Ровный серый бетонный пол кинопавильона, маркировочная лента, индустриальный вид.", descEn: "Flat gray studio concrete floor, marking tape, industrial look" },
+            { labelRu: "[25|2] Песчаный пол (Sand floor)", labelEn: "[25|2] Sand floor", descRu: "Крупнозернистый песок, пустынная поверхность, тёплые оттенки, поглощает тени.", descEn: "Coarse sand floor, desert surface, warm shades, absorbs shadows" },
+            { labelRu: "[26|2] Трафаретный пол (Stencil floor)", labelEn: "[26|2] Stencil floor", descRu: "Пол с чёткими графическими линиями, контрастные паттерны, плоскостной стиль.", descEn: "Floor with sharp graphic lines, contrast patterns, flat style" },
+            { labelRu: "[27|2] Плоскостной пол (Flat floor)", labelEn: "[27|2] Flat floor", descRu: "Абсолютно плоская цветная поверхность, отсутствие текстуры, чистый плоский цвет.", descEn: "Completely flat colored surface, no texture, pure flat color" },
+            { labelRu: "[28|2] Городской асфальт (Urban asphalt)", labelEn: "[28|2] Urban asphalt", descRu: "Реалистичный тёмный асфальт, мелкая зернистость, трещины, городской стиль.", descEn: "Realistic dark asphalt, fine grain, cracks, urban style" },
+            { labelRu: "[29|2] Архитектурный пол (Architectural floor)", labelEn: "[29|2] Architectural floor", descRu: "Идеально ровный светлый пол, геометрические разметки, точные пропорции.", descEn: "Perfectly flat light floor, geometric markings, precise proportions" },
+            { labelRu: "[30|2] Кибер-пол (Cyber floor)", labelEn: "[30|2] Cyber floor", descRu: "Тёмный пол со светящимися неоновыми линиями, футуристический узор, техно-стиль.", descEn: "Dark floor with glowing neon lines, futuristic pattern, tech style" },
+            { labelRu: "[31|2] Могильная земля (Grave soil)", labelEn: "[31|2] Grave soil", descRu: "Сырая тёмная земля, перемешанная с пеплом и костями, могильная насыпь, матовая.", descEn: "Damp dark soil mixed with ash and bones, grave mound, matte" },
+            { labelRu: "[32|2] Королевский мрамор (Royal marble)", labelEn: "[32|2] Royal marble", descRu: "Полированный мрамор с золотыми прожилками, роскошный пол тронного зала, благородство.", descEn: "Polished marble with golden veining, luxurious throne room floor, nobility" }
+        ]
+    },
+    {
+        nameRu: "[3] БЛИЖНИЙ ПЛАН (окружение персонажа)",
+        nameEn: "[3] CLOSE SHOT (character environment)",
+        marquee: true,
+        presets: [
+            { labelRu: "[1|3] Средневековый зал (Medieval hall)", labelEn: "[1|3] Medieval hall", descRu: "Большой каменный зал, гобелены, дубовые столы, камин, рыцарские доспехи у стен.", descEn: "Great stone hall, tapestries, oak tables, fireplace, knight armor on walls" },
+            { labelRu: "[2|3] Кукольный театр (Puppet theatre)", labelEn: "[2|3] Puppet theatre", descRu: "Сцена кукольного театра, деревянные декорации, ширма, марионетки, занавес.", descEn: "Puppet theatre stage, wooden sets, screen, marionettes, curtain" },
+            { labelRu: "[3|3] Городской пейзаж (City landscape)", labelEn: "[3|3] City landscape", descRu: "Вид на город с высоты, кубические здания, дороги, деревья, яркие цвета.", descEn: "City view from above, cubic buildings, roads, trees, bright colors" },
+            { labelRu: "[4|3] Арт-студия (Art studio)", labelEn: "[4|3] Art studio", descRu: "Художественная студия, мольберты, этюдники, уголь, бумага, творческий беспорядок.", descEn: "Art studio, easels, sketchbooks, charcoal, paper, creative mess" },
+            { labelRu: "[5|3] Зеркальный лабиринт (Mirror maze)", labelEn: "[5|3] Mirror maze", descRu: "Бесконечный лабиринт из зеркал, радужные отражения, переливающиеся грани.", descEn: "Endless mirror maze, rainbow reflections, iridescent facets" },
+            { labelRu: "[6|3] Кибер-серверная (Cyber server room)", labelEn: "[6|3] Cyber server room", descRu: "Серверная стойка с мигающими огнями, провода, панели, цифровой код на экранах.", descEn: "Server rack with blinking lights, cables, panels, digital code on screens" },
+            { labelRu: "[7|3] Бумажный сад (Paper garden)", labelEn: "[7|3] Paper garden", descRu: "Сад из бумажных деревьев и цветов, белые листы, сложенные оригами, чистый свет.", descEn: "Garden of paper trees and flowers, white sheets, folded origami, clean light" },
+            { labelRu: "[8|3] Плавающая лаборатория (Floating lab)", labelEn: "[8|3] Floating lab", descRu: "Лаборатория с текучими формами, стеклянные колбы, жидкие субстанции, мягкое свечение.", descEn: "Lab with fluid forms, glass flasks, liquid substances, soft glow" },
+            { labelRu: "[9|3] Графическая мастерская (Graphic workshop)", labelEn: "[9|3] Graphic workshop", descRu: "Мастерская печатной графики, контрастные изображения, чёрно-белые отпечатки.", descEn: "Print graphic workshop, contrast images, black and white prints" },
+            { labelRu: "[10|3] Драгоценная пещера (Gem cave)", labelEn: "[10|3] Gem cave", descRu: "Пещера, усеянная кристаллами, сверкающие грани, глубокие тени, магический свет.", descEn: "Cave filled with crystals, sparkling facets, deep shadows, magical light" },
+            { labelRu: "[11|3] Завод эмали (Enamel plant)", labelEn: "[11|3] Enamel plant", descRu: "Промышленный цех, эмалированные поверхности, чёткие линии, металлические конструкции.", descEn: "Industrial plant, enameled surfaces, sharp lines, metal structures" },
+            { labelRu: "[12|3] Старый фотоателье (Old photo studio)", labelEn: "[12|3] Old photo studio", descRu: "Винтажная фотомастерская, старые камеры, лампы, зеркала, ретро-интерьер.", descEn: "Vintage photo studio, old cameras, lamps, mirrors, retro interior" },
+            { labelRu: "[13|3] Карнавальная площадь (Carnival square)", labelEn: "[13|3] Carnival square", descRu: "Праздничная площадь, надувные фигуры, яркие флаги, карусель, смех и шум.", descEn: "Festival square, inflatable figures, bright flags, carousel, laughter and noise" },
+            { labelRu: "[14|3] Нуар-офис (Noir office)", labelEn: "[14|3] Noir office", descRu: "Тёмный кабинет с жалюзи, клубы дыма, лампа с зелёным абажуром, тени.", descEn: "Dark office with blinds, smoke clouds, green-shaded lamp, shadows" },
+            { labelRu: "[15|3] Школьный кабинет (Schoolroom)", labelEn: "[15|3] Schoolroom", descRu: "Классная комната, доска с мелом, парты, учебники, лёгкий беспорядок.", descEn: "Classroom, chalkboard, desks, textbooks, slight mess" },
+            { labelRu: "[16|3] Музей естествознания (Natural museum)", labelEn: "[16|3] Natural museum", descRu: "Музейный зал, скелеты, чучела животных, стеклянные витрины, учёные приборы.", descEn: "Museum hall, skeletons, stuffed animals, glass cases, scientific instruments" },
+            { labelRu: "[17|3] Витражная студия (Stained glass studio)", labelEn: "[17|3] Stained glass studio", descRu: "Студия, где создают витражи, цветное стекло, светящиеся фрагменты, свинцовые контуры.", descEn: "Stained glass studio, colored glass, glowing fragments, lead outlines" },
+            { labelRu: "[18|3] Музыкальная студия (Music studio)", labelEn: "[18|3] Music studio", descRu: "Студия звукозаписи, микшерный пульт, синтезаторы, акустические панели, гитары.", descEn: "Recording studio, mixing console, synthesizers, acoustic panels, guitars" },
+            { labelRu: "[19|3] Античный зал (Ancient hall)", labelEn: "[19|3] Ancient hall", descRu: "Зал с античными статуями, колонны, гипсовые слепки, мягкий верхний свет.", descEn: "Hall with ancient statues, columns, plaster casts, soft top light" },
+            { labelRu: "[20|3] Кондитерская (Confectionery)", labelEn: "[20|3] Confectionery", descRu: "Магазин сладостей, полки с конфетами, мармеладные витрины, яркие цвета, ароматы.", descEn: "Candy shop, shelves with sweets, gummy displays, bright colors, aromas" },
+            { labelRu: "[21|3] Пластилиновая фабрика (Plasticine factory)", labelEn: "[21|3] Plasticine factory", descRu: "Фабрика по производству игрушек, виниловые формы, пластилиновые заготовки, мягкий свет.", descEn: "Toy factory, vinyl molds, plasticine blanks, soft light" },
+            { labelRu: "[22|3] Корпоративный офис (Corporate office)", labelEn: "[22|3] Corporate office", descRu: "Современный минималистичный офис, стекло, бетон, неоновые акценты, строгий стиль.", descEn: "Modern minimalist office, glass, concrete, neon accents, strict style" },
+            { labelRu: "[23|3] Игрушечный магазин (Toy store)", labelEn: "[23|3] Toy store", descRu: "Магазин коллекционных фигурок, витрины, подсветка, полки с виниловыми игрушками.", descEn: "Collectible figure store, showcases, lighting, shelves with vinyl toys" },
+            { labelRu: "[24|3] Кинопавильон (Film studio)", labelEn: "[24|3] Film studio", descRu: "Съёмочный павильон, декорации, осветительные приборы, зелёный экран, камеры.", descEn: "Film studio, sets, lighting equipment, green screen, cameras" },
+            { labelRu: "[25|3] Игровая площадка (Playground)", labelEn: "[25|3] Playground", descRu: "Детская площадка с качелями, горками, кубическими конструкциями, яркими цветами.", descEn: "Playground with swings, slides, cubic structures, bright colors" },
+            { labelRu: "[26|3] Манга-студия (Manga studio)", labelEn: "[26|3] Manga studio", descRu: "Студия создания комиксов, столы с раскадровкой, перья, тушь, готовые страницы.", descEn: "Comic creation studio, storyboard tables, pens, ink, finished pages" },
+            { labelRu: "[27|3] Картинная галерея (Art gallery)", labelEn: "[27|3] Art gallery", descRu: "Галерея с яркими картинами, плоскостные изображения, ручная роспись, чистота.", descEn: "Gallery with vivid paintings, flat images, hand-painted, purity" },
+            { labelRu: "[28|3] Городская улица (City street)", labelEn: "[28|3] City street", descRu: "Реалистичная городская улица, здания, витрины, асфальт, жизнь города, свет.", descEn: "Realistic city street, buildings, shop windows, asphalt, city life, light" },
+            { labelRu: "[29|3] Архитектурная мастерская (Architecture workshop)", labelEn: "[29|3] Architecture workshop", descRu: "Мастерская архитектора, макеты, чертежи, линейки, точные геометрические формы.", descEn: "Architect's workshop, models, blueprints, rulers, precise geometric forms" },
+            { labelRu: "[30|3] Кибер-рынок (Cyber market)", labelEn: "[30|3] Cyber market", descRu: "Футуристический техно-рынок, неон, голограммы, дым, детали имплантов, динамика.", descEn: "Futuristic tech market, neon, holograms, smoke, implant details, dynamics" },
+            { labelRu: "[31|3] Склеп (Crypt)", labelEn: "[31|3] Crypt", descRu: "Мрачный каменный склеп, саркофаги, паутина, тусклые свечи, тени по углам.", descEn: "Gloomy stone crypt, sarcophagi, cobwebs, dim candles, shadows in corners" },
+            { labelRu: "[32|3] Тронный зал (Throne room)", labelEn: "[32|3] Throne room", descRu: "Величественный тронный зал, высокие колонны, каменный пол, королевские знамёна, трон.", descEn: "Majestic throne room, high columns, stone floor, royal banners, throne" }
+        ]
+    },
+    {
+        nameRu: "[4] ДАЛЬНИЙ ПЛАН",
+        nameEn: "[4] LONG SHOT",
+        marquee: false,
+        presets: [
+            { labelRu: "[1|4] Средневековый замок (Medieval castle)", labelEn: "[1|4] Medieval castle", descRu: "Величественный замок на скале, башни, флаги, горный пейзаж, эпическая даль.", descEn: "Majestic castle on a cliff, towers, flags, mountain landscape, epic distance" },
+            { labelRu: "[2|4] Кукольный мир (Puppet world)", labelEn: "[2|4] Puppet world", descRu: "Сказочный кукольный городок, деревянные домики, игрушечные деревья, тёплый фон.", descEn: "Fairy-tale puppet town, wooden houses, toy trees, warm background" },
+            { labelRu: "[3|4] Городской горизонт (City horizon)", labelEn: "[3|4] City horizon", descRu: "Город из кубов в перспективе, яркое небо, чёткие линии, игровая атмосфера.", descEn: "Cubic city in perspective, bright sky, sharp lines, game atmosphere" },
+            { labelRu: "[4|4] Пейзаж-эскиз (Landscape sketch)", labelEn: "[4|4] Landscape sketch", descRu: "Размытый пейзаж в стиле наброска, штриховка, дымка, художественный фон.", descEn: "Blurry landscape in sketch style, hatching, haze, artistic background" },
+            { labelRu: "[5|4] Радужный космос (Rainbow cosmos)", labelEn: "[5|4] Rainbow cosmos", descRu: "Космос с переливающимися галактиками, звёзды, радужные спирали, бесконечность.", descEn: "Cosmos with iridescent galaxies, stars, rainbow spirals, infinity" },
+            { labelRu: "[6|4] Кибер-город (Cyber city)", labelEn: "[6|4] Cyber city", descRu: "Ночной город с неоновыми огнями, мерцающие башни, дым, пиксельные искажения.", descEn: "Night city with neon lights, flickering towers, smoke, pixel distortions" },
+            { labelRu: "[7|4] Мир оригами (Origami world)", labelEn: "[7|4] Origami world", descRu: "Мир из сложенной бумаги, чистые линии, белые и пастельные тона, минимализм.", descEn: "World of folded paper, clean lines, white and pastel tones, minimalism" },
+            { labelRu: "[8|4] Жидкий космос (Liquid cosmos)", labelEn: "[8|4] Liquid cosmos", descRu: "Космос из текучих цветов, плавные градиенты, пузырьки, мягкое свечение.", descEn: "Cosmos of flowing colors, smooth gradients, bubbles, soft glow" },
+            { labelRu: "[9|4] Чёрно-белый мир (Monochrome world)", labelEn: "[9|4] Monochrome world", descRu: "Мир в чёрно-белых тонах, контрастные линии, резкие тени, графичность.", descEn: "Black and white world, contrast lines, sharp shadows, graphic style" },
+            { labelRu: "[10|4] Алмазная пещера (Diamond cave)", labelEn: "[10|4] Diamond cave", descRu: "Глубокий фон с кристаллами, сверкающие грани, призматические блики, тьма.", descEn: "Deep background with crystals, sparkling facets, prismatic highlights, darkness" },
+            { labelRu: "[11|4] Индустриальный горизонт (Industrial horizon)", labelEn: "[11|4] Industrial horizon", descRu: "Заводские трубы, металлические конструкции, дым, индустриальный закат.", descEn: "Factory chimneys, metal structures, smoke, industrial sunset" },
+            { labelRu: "[12|4] Ретро-город (Retro city)", labelEn: "[12|4] Retro city", descRu: "Город в винтажных тонах, сепия, старые автомобили, неон, ностальгия.", descEn: "City in vintage tones, sepia, old cars, neon, nostalgia" },
+            { labelRu: "[13|4] Карнавальный город (Carnival city)", labelEn: "[13|4] Carnival city", descRu: "Город праздника, яркие огни, аттракционы, шары, радость, пастельные тона.", descEn: "Festival city, bright lights, rides, balloons, joy, pastel tones" },
+            { labelRu: "[14|4] Город во мгле (City in fog)", labelEn: "[14|4] City in fog", descRu: "Силуэт города в густом тумане, призрачные огни, дымка, тайна.", descEn: "City silhouette in thick fog, ghostly lights, haze, mystery" },
+            { labelRu: "[15|4] Старый школьный двор (Old schoolyard)", labelEn: "[15|4] Old schoolyard", descRu: "Двор старой школы, деревья, забор, спортивная площадка, светлое небо.", descEn: "Old schoolyard, trees, fence, sports field, bright sky" },
+            { labelRu: "[16|4] Природный музей (Natural museum)", labelEn: "[16|4] Natural museum", descRu: "Экспозиция музея на дальнем плане, динозавры, ландшафты, стеклянные стены.", descEn: "Museum exhibition in the background, dinosaurs, landscapes, glass walls" },
+            { labelRu: "[17|4] Соборный свет (Cathedral light)", labelEn: "[17|4] Cathedral light", descRu: "Готический собор в дали, лучи света из окон, величие, покой.", descEn: "Gothic cathedral in the distance, light rays from windows, grandeur, peace" },
+            { labelRu: "[18|4] Городской закат (City sunset)", labelEn: "[18|4] City sunset", descRu: "Город на закате, тёплые тона, силуэты зданий, музыкальная атмосфера.", descEn: "City at sunset, warm tones, building silhouettes, musical atmosphere" },
+            { labelRu: "[19|4] Античный пейзаж (Ancient landscape)", labelEn: "[19|4] Ancient landscape", descRu: "Античный храм в горах, колонны, мрамор, закат, величие прошлого.", descEn: "Ancient temple in mountains, columns, marble, sunset, past grandeur" },
+            { labelRu: "[20|4] Мир сладостей (Candy world)", labelEn: "[20|4] Candy world", descRu: "Мир из конфет, леденцовые горы, сахарные облака, яркий, сладкий фон.", descEn: "World of sweets, candy mountains, sugar clouds, bright, sweet background" },
+            { labelRu: "[21|4] Игрушечная страна (Toy land)", labelEn: "[21|4] Toy land", descRu: "Игрушечная страна на дальнем плане, мягкие формы, пастель, радость.", descEn: "Toy land in the distance, soft forms, pastel, joy" },
+            { labelRu: "[22|4] Городской минимализм (Urban minimalism)", labelEn: "[22|4] Urban minimalism", descRu: "Город в стиле минимализм, чистые линии, стекло, бетон, неоновый акцент.", descEn: "Minimalist city, clean lines, glass, concrete, neon accent" },
+            { labelRu: "[23|4] Фантастический город (Fantasy city)", labelEn: "[23|4] Fantasy city", descRu: "Город из фантазий, яркий, игрушечный, чистые формы, сказочный фон.", descEn: "Fantasy city, bright, toy-like, clean forms, fairy-tale background" },
+            { labelRu: "[24|4] Кинематографичный небосвод (Cinematic sky)", labelEn: "[24|4] Cinematic sky", descRu: "Драматичное небо с облаками, закат, киношная глубина, цветокоррекция.", descEn: "Dramatic sky with clouds, sunset, cinematic depth, color grading" },
+            { labelRu: "[25|4] Игровой мир (Game world)", labelEn: "[25|4] Game world", descRu: "Игровой пейзаж на дальнем плане, блоки, текстуры, яркий фон, ностальгия.", descEn: "Game landscape in the background, blocks, textures, bright background, nostalgia" },
+            { labelRu: "[26|4] Токийский пейзаж (Tokyo landscape)", labelEn: "[26|4] Tokyo landscape", descRu: "Городской пейзаж, неоновые вывески, перекрестки, аниме-эстетика.", descEn: "Cityscape, neon signs, intersections, anime aesthetic" },
+            { labelRu: "[27|4] Картинная плоскость (Picture plane)", labelEn: "[27|4] Picture plane", descRu: "Плоский фон без глубины, ручная роспись, абстракция, плоскостной стиль.", descEn: "Flat background without depth, hand-painted, abstract, flat style" },
+            { labelRu: "[28|4] Живой мегаполис (Living metropolis)", labelEn: "[28|4] Living metropolis", descRu: "Реалистичный мегаполис, множество деталей, окна, движение, фотореализм.", descEn: "Realistic metropolis, many details, windows, movement, photorealism" },
+            { labelRu: "[29|4] Город в перспективе (City perspective)", labelEn: "[29|4] City perspective", descRu: "Город с идеальной перспективой, чёткие линии, архитектурные формы, точность.", descEn: "City with perfect perspective, clear lines, architectural forms, precision" },
+            { labelRu: "[30|4] Футуристический город (Futuristic city)", labelEn: "[30|4] Futuristic city", descRu: "Город будущего, небоскрёбы, летающий транспорт, неон, техно-фон.", descEn: "City of the future, skyscrapers, flying vehicles, neon, tech background" },
+            { labelRu: "[31|4] Туманное кладбище (Misty graveyard)", labelEn: "[31|4] Misty graveyard", descRu: "Кладбище в тумане, старые кресты, надгробья, призрачные огни, готический пейзаж.", descEn: "Foggy graveyard, old crosses, tombstones, ghostly lights, gothic landscape" },
+            { labelRu: "[32|4] Королевские знамёна (Royal banners)", labelEn: "[32|4] Royal banners", descRu: "Развевающиеся королевские знамёна, дворцовые штандарты, величие и мощь.", descEn: "Flowing royal banners, palace standards, grandeur and power" }
+        ]
+    },
+    {
+        nameRu: "[5] РАКУРС",
+        nameEn: "[5] ANGLE",
+        marquee: true,
+        presets: [
+            { labelRu: "[1|5] Героический анфас (Heroic full-front)", labelEn: "[1|5] Heroic full-front", descRu: "Камера строго спереди на уровне глаз, персонаж в полный рост, симметричный кадр, взгляд в объектив.", descEn: "Camera directly in front at eye level, full-body character, symmetrical frame, looking into the lens" },
+            { labelRu: "[2|5] Нижний ракурс (Low-angle power)", labelEn: "[2|5] Low-angle power", descRu: "Камера снизу вверх, персонаж возвышается над зрителем, монументальная драматическая композиция.", descEn: "Low camera angle looking up, character towering over viewer, monumental dramatic composition" },
+            { labelRu: "[3|5] Верхний обзор (Top-down overview)", labelEn: "[3|5] Top-down overview", descRu: "Камера сверху под углом 45°, персонаж и окружение видны как на игровой карте.", descEn: "Camera from above at 45° angle, character and environment visible like a game map" },
+            { labelRu: "[4|5] Крупный план (Close-up portrait)", labelEn: "[4|5] Close-up portrait", descRu: "Камера вплотную к лицу, фокус на глазах и мимике, фон сильно размыт в боке.", descEn: "Camera close to the face, focus on eyes and expression, background heavily blurred in bokeh" },
+            { labelRu: "[5|5] Зеркальный кадр (Mirror reflection)", labelEn: "[5|5] Mirror reflection", descRu: "Персонаж отражается в зеркальной поверхности, двойная экспозиция, игра с отражениями.", descEn: "Character reflected in a mirror surface, double exposure, play with reflections" },
+            { labelRu: "[6|5] Динамичный сдвиг (Dynamic Dutch tilt)", labelEn: "[6|5] Dynamic Dutch tilt", descRu: "Камера наклонена, кадр сбит с горизонтали, создаёт ощущение тревоги, хаоса, движения.", descEn: "Tilted camera, off-horizontal frame, creates feeling of anxiety, chaos, motion" },
+            { labelRu: "[7|5] Профильный силуэт (Silhouette profile)", labelEn: "[7|5] Silhouette profile", descRu: "Камера строго сбоку, персонаж в профиль, акцент на линии силуэта и контровом свете.", descEn: "Camera strictly from the side, character in profile, focus on silhouette line and rim lighting" },
+            { labelRu: "[8|5] Парящий ракурс (Floating angle)", labelEn: "[8|5] Floating angle", descRu: "Камера парит над персонажем, слегка смещена, видны пол и окружение, невесомость.", descEn: "Camera hovering above character, slightly offset, floor and environment visible, weightlessness" },
+            { labelRu: "[9|5] Абстрактный фрагмент (Abstract fragment)", labelEn: "[9|5] Abstract fragment", descRu: "Кадр обрезан так, что видна только часть персонажа — рука, профиль, деталь костюма.", descEn: "Frame cropped to show only part of the character — hand, profile, costume detail" },
+            { labelRu: "[10|5] Подиумный взгляд (Runway angle)", labelEn: "[10|5] Runway angle", descRu: "Камера снизу под 30°, персонаж идёт на камеру, как на подиуме или в боевом шаге.", descEn: "Low camera at 30° angle, character walking toward camera, like on a runway or in combat stride" },
+            { labelRu: "[11|5] Кинематографичный поясной (Cinematic medium shot)", labelEn: "[11|5] Cinematic medium shot", descRu: "Классический кадр по пояс, камера на уровне груди, баланс лица и костюма, глубина фона.", descEn: "Classic waist-up frame, camera at chest level, balance of face and costume, background depth" },
+            { labelRu: "[12|5] Американский ракурс (Cowboy shot)", labelEn: "[12|5] Cowboy shot", descRu: "Кадр от середины бедра, акцент на оружии на поясе, динамичная уверенная поза.", descEn: "Frame from mid-thigh up, focus on weapon at the belt, dynamic confident pose" },
+            { labelRu: "[13|5] Взгляд через плечо (Over-the-shoulder)", labelEn: "[13|5] Over-the-shoulder", descRu: "Камера за спиной персонажа, видно плечо, персонаж смотрит на что-то вдалеке или в кадр.", descEn: "Camera behind the character's back, shoulder visible, character looking into the distance or at something" },
+            { labelRu: "[14|5] Теневой силуэт (Shadow silhouette)", labelEn: "[14|5] Shadow silhouette", descRu: "Персонаж в контровом свете, лицо в тени, только очертания, драматичный нуар-ракурс.", descEn: "Character in backlight, face in shadow, only outline visible, dramatic noir angle" },
+            { labelRu: "[15|5] Прямой взгляд в камеру (Direct gaze)", labelEn: "[15|5] Direct gaze", descRu: "Персонаж смотрит прямо в объектив, зрительный контакт, камера на уровне лица, вовлечение.", descEn: "Character looking directly into the lens, eye contact, camera at face level, engagement" },
+            { labelRu: "[16|5] Экспозиционный кадр (Exhibition frame)", labelEn: "[16|5] Exhibition frame", descRu: "Спокойный, нейтральный ракурс, персонаж стоит прямо, как экспонат в музее, детальный обзор.", descEn: "Calm, neutral angle, character standing straight, like a museum exhibit, detailed overview" },
+            { labelRu: "[17|5] Величие снизу (Monumental low-angle)", labelEn: "[17|5] Monumental low-angle", descRu: "Экстремально низкий ракурс, персонаж занимает всё пространство кадра, масштаб и мощь.", descEn: "Extreme low angle, character filling the entire frame, scale and power" },
+            { labelRu: "[18|5] Живой репортаж (Live report angle)", labelEn: "[18|5] Live report angle", descRu: "Ракурс динамичной съёмки с рук, лёгкая нерезкость, камера в движении, эффект присутствия.", descEn: "Dynamic handheld camera angle, slight blur, camera in motion, presence effect" },
+            { labelRu: "[19|5] Историческая перспектива (Historical perspective)", labelEn: "[19|5] Historical perspective", descRu: "Ракурс снизу-сбоку, как на античных барельефах, величие и вневременность.", descEn: "Low-side angle, like on ancient bas-reliefs, grandeur and timelessness" },
+            { labelRu: "[20|5] Макро-деталь (Macro detail)", labelEn: "[20|5] Macro detail", descRu: "Экстремальное приближение к детали — глаза, рука, артефакт, весь мир вне фокуса.", descEn: "Extreme close-up on a detail — eye, hand, artifact, entire world out of focus" },
+            { labelRu: "[21|5] Игрушечный фронтальный (Toy frontal)", labelEn: "[21|5] Toy frontal", descRu: "Простой прямой ракурс, как на витрине, камера строго спереди, персонаж-игрушка.", descEn: "Simple straight angle, like in a shop window, camera directly from the front, toy character" },
+            { labelRu: "[22|5] Деловой портрет (Business portrait)", labelEn: "[22|5] Business portrait", descRu: "Строгий поясной портрет, нейтральный фон, прямой взгляд, корпоративный стиль.", descEn: "Strict waist-up portrait, neutral background, direct gaze, corporate style" },
+            { labelRu: "[23|5] Витринный обзор (Showcase view)", labelEn: "[23|5] Showcase view", descRu: "Камера на уровне груди, чистый фон, яркий свет, демонстрационный кадр для презентации.", descEn: "Camera at chest level, clean background, bright light, demonstration frame for presentation" },
+            { labelRu: "[24|5] Кинематографичный крупный (Cinematic close-up)", labelEn: "[24|5] Cinematic close-up", descRu: "Драматичный крупный план, камера слегка снизу, эмоция, глаза в центре кадра.", descEn: "Dramatic close-up, camera slightly from below, emotion, eyes in the center of the frame" },
+            { labelRu: "[25|5] Изометрический взгляд (Isometric view)", labelEn: "[25|5] Isometric view", descRu: "Классический игровой изометрический ракурс, персонаж и окружение видны под углом 45°, как в стратегии.", descEn: "Classic game isometric angle, character and environment visible at 45°, like in a strategy game" },
+            { labelRu: "[26|5] Аниме-ракурс (Anime angle)", labelEn: "[26|5] Anime angle", descRu: "Динамичный ракурс из манги, резкий наклон, искажённая перспектива, гипер-экспрессия.", descEn: "Dynamic manga angle, sharp tilt, distorted perspective, hyper-expression" },
+            { labelRu: "[27|5] Плоскостная проекция (Flat projection)", labelEn: "[27|5] Flat projection", descRu: "Абсолютно фронтальный ракурс без глубины, как на плоской иллюстрации, отсутствие перспективы.", descEn: "Completely frontal angle without depth, like a flat illustration, no perspective" },
+            { labelRu: "[28|5] Уличный репортаж (Street report)", labelEn: "[28|5] Street report", descRu: "Естественный ракурс с уровня глаз, городская среда, персонаж в окружении, реалистичность.", descEn: "Natural eye-level angle, urban environment, character in surroundings, realism" },
+            { labelRu: "[29|5] Архитектурный портрет (Architectural portrait)", labelEn: "[29|5] Architectural portrait", descRu: "Строгий портрет с идеальной геометрией, вертикали выровнены, точность линий.", descEn: "Strict portrait with perfect geometry, verticals aligned, line precision" },
+            { labelRu: "[30|5] Футуристический наклон (Futuristic tilt)", labelEn: "[30|5] Futuristic tilt", descRu: "Динамичный наклонный ракурс, неон, техно-стиль, камера словно сканирует персонажа.", descEn: "Dynamic tilted angle, neon, tech-style, camera scanning the character" },
+            { labelRu: "[31|5] Зловещий полумрак (Ominous half-light)", labelEn: "[31|5] Ominous half-light", descRu: "Персонаж в полутьме, лицо скрыто капюшоном, камера снизу, только силуэт, тайна.", descEn: "Character in twilight, face hidden by hood, low camera angle, only silhouette, mystery" },
+            { labelRu: "[32|5] Величественный снизу (Majestic low-angle)", labelEn: "[32|5] Majestic low-angle", descRu: "Камера снизу, персонаж на троне или возвышении, величие, власть, грандиозность.", descEn: "Low camera angle, character on throne or podium, grandeur, power, magnificence" }
+        ]
+    },
+    {
+        nameRu: "[6] СВЕТ И ЦВЕТ",
+        nameEn: "[6] LIGHT AND COLOR",
+        marquee: true,
+        presets: [
+            { labelRu: "[1|6] Тёплый закат (Warm sunset)", labelEn: "[1|6] Warm sunset", descRu: "Тёплое закатное освещение, золотисто-оранжевые тона, мягкие тени, романтика.", descEn: "Warm sunset lighting, golden-orange tones, soft shadows, romance" },
+            { labelRu: "[2|6] Сказочный свет (Fairy light)", labelEn: "[2|6] Fairy light", descRu: "Мягкий тёплый рассеянный свет, как в кукольном театре, уютная атмосфера.", descEn: "Soft warm diffused light, like in puppet theatre, cozy atmosphere" },
+            { labelRu: "[3|6] Яркий день (Bright day)", labelEn: "[3|6] Bright day", descRu: "Яркое солнечное освещение, насыщенные цвета, чёткие тени, игровая яркость.", descEn: "Bright sunlight, saturated colors, clear shadows, game brightness" },
+            { labelRu: "[4|6] Студийный свет (Studio light)", labelEn: "[4|6] Studio light", descRu: "Мягкий художественный студийный свет, нейтральные тона, акцент на деталях.", descEn: "Soft artistic studio light, neutral tones, focus on details" },
+            { labelRu: "[5|6] Радужный свет (Rainbow light)", labelEn: "[5|6] Rainbow light", descRu: "Переливающийся свет, радужные блики, голографический эффект, магия.", descEn: "Iridescent light, rainbow highlights, holographic effect, magic" },
+            { labelRu: "[6|6] Неоновый мрак (Neon gloom)", labelEn: "[6|6] Neon gloom", descRu: "Тёмное освещение с яркими неоновыми акцентами, контраст, цифровая эстетика.", descEn: "Dark lighting with bright neon accents, contrast, digital aesthetic" },
+            { labelRu: "[7|6] Чистый белый (Pure white)", labelEn: "[7|6] Pure white", descRu: "Яркий чистый белый свет, минимальные тени, стерильная чистота, простота.", descEn: "Bright pure white light, minimal shadows, sterile cleanliness, simplicity" },
+            { labelRu: "[8|6] Жидкий свет (Liquid light)", labelEn: "[8|6] Liquid light", descRu: "Текучий мягкий свет, полупрозрачные тени, органичные градиенты, плавность.", descEn: "Flowing soft light, translucent shadows, organic gradients, smoothness" },
+            { labelRu: "[9|6] Контрастный ч/б (Contrast b/w)", labelEn: "[9|6] Contrast b/w", descRu: "Чёрно-белая гамма, высокий контраст, резкие тени, графичность, драма.", descEn: "Black and white palette, high contrast, sharp shadows, graphics, drama" },
+            { labelRu: "[10|6] Сияние кристаллов (Crystal shine)", labelEn: "[10|6] Crystal shine", descRu: "Холодный переливающийся свет, блеск граней, глубокие тени, драгоценность.", descEn: "Cold iridescent light, facet shine, deep shadows, preciousness" },
+            { labelRu: "[11|6] Индустриальный свет (Industrial light)", labelEn: "[11|6] Industrial light", descRu: "Холодный технический свет, металлические блики, резкие тени, строгость.", descEn: "Cold technical light, metallic highlights, sharp shadows, strictness" },
+            { labelRu: "[12|6] Винтажная сепия (Vintage sepia)", labelEn: "[12|6] Vintage sepia", descRu: "Тёплая сепия, мягкие тона, эффект старой фотографии, ностальгия.", descEn: "Warm sepia, soft tones, old photo effect, nostalgia" },
+            { labelRu: "[13|6] Карнавальный свет (Carnival light)", labelEn: "[13|6] Carnival light", descRu: "Яркий разноцветный свет, праздничная атмосфера, сочные цвета, радость.", descEn: "Bright multicolored light, festive atmosphere, vivid colors, joy" },
+            { labelRu: "[14|6] Теневой нуар (Shadow noir)", labelEn: "[14|6] Shadow noir", descRu: "Глубокие тени, низкий ключ, жёлтые и синие оттенки, детективная атмосфера.", descEn: "Deep shadows, low key, yellow and blue tones, detective atmosphere" },
+            { labelRu: "[15|6] Дневной свет (Daylight)", labelEn: "[15|6] Daylight", descRu: "Естественный дневной свет, чистые цвета, мягкие тени, реалистичность.", descEn: "Natural daylight, clean colors, soft shadows, realism" },
+            { labelRu: "[16|6] Музейный свет (Museum light)", labelEn: "[16|6] Museum light", descRu: "Спокойный ровный свет, нейтральные тона, акцент на текстурах, учёность.", descEn: "Calm even light, neutral tones, focus on textures, scholarly" },
+            { labelRu: "[17|6] Соборный свет (Cathedral light)", labelEn: "[17|6] Cathedral light", descRu: "Лучи света из высоких окон, драматизм, холодные и тёплые контрасты.", descEn: "Light rays from high windows, drama, cold and warm contrasts" },
+            { labelRu: "[18|6] Клубный свет (Club light)", labelEn: "[18|6] Club light", descRu: "Динамичный цветной свет, неоновые вспышки, музыкальная атмосфера.", descEn: "Dynamic colored light, neon flashes, musical atmosphere" },
+            { labelRu: "[19|6] Античный свет (Ancient light)", labelEn: "[19|6] Ancient light", descRu: "Мягкий тёплый свет, как в античном храме, окутывающий, исторический.", descEn: "Soft warm light, like in an ancient temple, enveloping, historical" },
+            { labelRu: "[20|6] Сладкий свет (Candy light)", labelEn: "[20|6] Candy light", descRu: "Яркий насыщенный свет, глянцевые блики, сочные цвета, как в кондитерской.", descEn: "Bright saturated light, glossy highlights, juicy colors, like a candy store" },
+            { labelRu: "[21|6] Мягкий пастельный (Soft pastel)", labelEn: "[21|6] Soft pastel", descRu: "Мягкий рассеянный свет, пастельные тона, уют, нежность, игрушечность.", descEn: "Soft diffused light, pastel tones, coziness, gentleness, toy-like" },
+            { labelRu: "[22|6] Офисный свет (Office light)", labelEn: "[22|6] Office light", descRu: "Ровный нейтральный свет, минимальные тени, деловая атмосфера, строгость.", descEn: "Even neutral light, minimal shadows, business atmosphere, strictness" },
+            { labelRu: "[23|6] Витринный свет (Showcase light)", labelEn: "[23|6] Showcase light", descRu: "Яркий акцентный свет, чистые цвета, идеальное освещение, как в витрине.", descEn: "Bright accent light, clean colors, perfect lighting, like in a showcase" },
+            { labelRu: "[24|6] Кинематографичный свет (Cinematic light)", labelEn: "[24|6] Cinematic light", descRu: "Профессиональное кинематографичное освещение, цветокоррекция, глубина, драма.", descEn: "Professional cinematic lighting, color grading, depth, drama" },
+            { labelRu: "[25|6] Игровой свет (Game light)", labelEn: "[25|6] Game light", descRu: "Яркий контрастный свет, как в играх, насыщенные цвета, чёткие тени.", descEn: "Bright contrast light, like in games, saturated colors, clear shadows" },
+            { labelRu: "[26|6] Аниме-свет (Anime light)", labelEn: "[26|6] Anime light", descRu: "Яркий контрастный свет с чёткими тенями, как в аниме, сочные цвета.", descEn: "Bright contrast light with clear shadows, like in anime, vivid colors" },
+            { labelRu: "[27|6] Плоский свет (Flat light)", labelEn: "[27|6] Flat light", descRu: "Абсолютно ровное освещение без теней, плоскостность, графичность, чистота.", descEn: "Completely even lighting without shadows, flatness, graphics, purity" },
+            { labelRu: "[28|6] Городской свет (Urban light)", labelEn: "[28|6] Urban light", descRu: "Естественное освещение города, реалистичные тени, смешанный свет, жизнь.", descEn: "Natural city lighting, realistic shadows, mixed light, life" },
+            { labelRu: "[29|6] Архитектурный свет (Architectural light)", labelEn: "[29|6] Architectural light", descRu: "Чистый геометрический свет, строгие тени, акцент на формах, точность.", descEn: "Clean geometric light, strict shadows, focus on forms, precision" },
+            { labelRu: "[30|6] Кибер-неон (Cyber neon)", labelEn: "[30|6] Cyber neon", descRu: "Яркий неоновый свет, контраст, сине-фиолетовые тона, футуристический стиль.", descEn: "Bright neon light, contrast, blue-violet tones, futuristic style" },
+            { labelRu: "[31|6] Болотные огни (Will-o'-the-wisp)", labelEn: "[31|6] Will-o'-the-wisp", descRu: "Холодное зловещее свечение, сине-зелёные огни, призрачная атмосфера, туман.", descEn: "Cold eerie glow, blue-green lights, ghostly atmosphere, fog" },
+            { labelRu: "[32|6] Золотое величие (Golden majesty)", labelEn: "[32|6] Golden majesty", descRu: "Тёплый золотой свет, как из окон дворца, лучи, проходящие сквозь витражи, роскошь.", descEn: "Warm golden light, like through palace windows, rays through stained glass, luxury" }
+        ]
+    },
+    {
+        nameRu: "[7] ОДЕЖДА И ЭКИПИРОВКА",
+        nameEn: "[7] CLOTHING AND EQUIPMENT",
+        marquee: true,
+        presets: [
+            { labelRu: "[1|7] Рыцарь (Knight)", labelEn: "[1|7] Knight", descRu: "Тяжёлые стальные латы, кольчуга, плащ с гербом, меч на поясе, шлем с забралом.", descEn: "Heavy steel plate armor, chainmail, heraldic cape, sword at belt, helmet with visor" },
+            { labelRu: "[2|7] Кукольный принц (Puppet prince)", labelEn: "[2|7] Puppet prince", descRu: "Яркий костюм кукольного принца, деревянные сочленения, цветные швы, колпак.", descEn: "Bright puppet prince costume, wooden joints, colored seams, cap" },
+            { labelRu: "[3|7] Кубический герой (Block hero)", labelEn: "[3|7] Block hero", descRu: "Геометрическая одежда из кубов, яркие цвета, пиксельные текстуры, простые формы.", descEn: "Geometric cube clothes, bright colors, pixel textures, simple forms" },
+            { labelRu: "[4|7] Художник (Artist)", labelEn: "[4|7] Artist", descRu: "Небрежный костюм художника, испачканный красками, берет, свободный крой.", descEn: "Messy artist costume, paint-stained, beret, loose fit" },
+            { labelRu: "[5|7] Голографический аристократ (Holographic aristocrat)", labelEn: "[5|7] Holographic aristocrat", descRu: "Элегантный костюм с голографическими вставками, переливающиеся ткани, футуристический крой.", descEn: "Elegant costume with holographic inserts, iridescent fabrics, futuristic cut" },
+            { labelRu: "[6|7] Кибер-хакер (Cyber hacker)", labelEn: "[6|7] Cyber hacker", descRu: "Тёмный тех-костюм, светящиеся линии, провода, очки-визор, цифровой стиль.", descEn: "Dark tech-suit, glowing lines, wires, visor glasses, digital style" },
+            { labelRu: "[7|7] Оригами-мастер (Origami master)", labelEn: "[7|7] Origami master", descRu: "Костюм из белой бумаги с острыми углами, минималистичный крой, чистые линии.", descEn: "White paper costume with sharp angles, minimalist cut, clean lines" },
+            { labelRu: "[8|7] Алхимик (Alchemist)", labelEn: "[8|7] Alchemist", descRu: "Мантия алхимика, колбы на поясе, перчатки, очки-лупы, тёмный стиль.", descEn: "Alchemist's robe, flasks at belt, gloves, magnifying glasses, dark style" },
+            { labelRu: "[9|7] Гравёр (Engraver)", labelEn: "[9|7] Engraver", descRu: "Тёмный костюм ремесленника, фартук, инструменты на поясе, чёткие линии.", descEn: "Dark craftsman costume, apron, tools at belt, sharp lines" },
+            { labelRu: "[10|7] Ювелир (Jeweler)", labelEn: "[10|7] Jeweler", descRu: "Роскошный костюм ювелира, бархат, элегантные детали, драгоценные аксессуары.", descEn: "Luxurious jeweler costume, velvet, elegant details, precious accessories" },
+            { labelRu: "[11|7] Фабричный рабочий (Factory worker)", labelEn: "[11|7] Factory worker", descRu: "Индустриальный костюм, спецовка, защитные очки, перчатки, металлические акценты.", descEn: "Industrial costume, overalls, protective glasses, gloves, metal accents" },
+            { labelRu: "[12|7] Винтажный фотограф (Vintage photographer)", labelEn: "[12|7] Vintage photographer", descRu: "Ретро-костюм фотографа, жилет, кепка, старая камера, тёплые тона.", descEn: "Retro photographer costume, vest, cap, old camera, warm tones" },
+            { labelRu: "[13|7] Циркач (Circus performer)", labelEn: "[13|7] Circus performer", descRu: "Яркий костюм циркача, надувные элементы, колпак, красочный, весёлый.", descEn: "Bright circus performer costume, inflatable elements, cap, colorful, fun" },
+            { labelRu: "[14|7] Детектив (Detective)", labelEn: "[14|7] Detective", descRu: "Классический костюм детектива, плащ, шляпа, значок, тёмные тона, стиль нуар.", descEn: "Classic detective costume, coat, hat, badge, dark tones, noir style" },
+            { labelRu: "[15|7] Учитель (Teacher)", labelEn: "[15|7] Teacher", descRu: "Аккуратный классический костюм, очки, мел, строгий, но добрый стиль.", descEn: "Neat classic costume, glasses, chalk, strict but kind style" },
+            { labelRu: "[16|7] Учёный (Scientist)", labelEn: "[16|7] Scientist", descRu: "Белый лабораторный халат, очки-защита, медицинские перчатки, строгий вид.", descEn: "White lab coat, safety glasses, medical gloves, strict look" },
+            { labelRu: "[17|7] Витражный мастер (Stained glass master)", labelEn: "[17|7] Stained glass master", descRu: "Фартук, защитные очки, костюм с цветными стеклянными вставками, ремесленник.", descEn: "Apron, safety glasses, costume with colored glass inserts, craftsman" },
+            { labelRu: "[18|7] Музыкант (Musician)", labelEn: "[18|7] Musician", descRu: "Стильный костюм музыканта, кожа, блестящие акценты, неоновые детали, динамика.", descEn: "Stylish musician costume, leather, shiny accents, neon details, dynamics" },
+            { labelRu: "[19|7] Античный герой (Ancient hero)", labelEn: "[19|7] Ancient hero", descRu: "Легкий античный доспех, сандалии, плащ, оливковый венок, героический вид.", descEn: "Light ancient armor, sandals, cape, olive wreath, heroic look" },
+            { labelRu: "[20|7] Кондитер (Confectioner)", labelEn: "[20|7] Confectioner", descRu: "Белый костюм кондитера, фартук, колпак, сладкие следы, чистый, яркий.", descEn: "White confectioner costume, apron, hat, sweet traces, clean, bright" },
+            { labelRu: "[21|7] Игрушечный герой (Toy hero)", labelEn: "[21|7] Toy hero", descRu: "Яркий игрушечный костюм, виниловый блеск, простые формы, коллекционный стиль.", descEn: "Bright toy costume, vinyl shine, simple forms, collectible style" },
+            { labelRu: "[22|7] Бизнесмен (Businessman)", labelEn: "[22|7] Businessman", descRu: "Строгий деловой костюм, дорогая ткань, минимализм, современный стиль.", descEn: "Strict business suit, expensive fabric, minimalism, modern style" },
+            { labelRu: "[23|7] Коллекционер (Collector)", labelEn: "[23|7] Collector", descRu: "Стильный костюм коллекционера, акцент на деталях, аксессуары, элегантность.", descEn: "Stylish collector's costume, focus on details, accessories, elegance" },
+            { labelRu: "[24|7] Киноактёр (Movie actor)", labelEn: "[24|7] Movie actor", descRu: "Кинематографичный костюм, стильный, профессиональный, экранный образ.", descEn: "Cinematic costume, stylish, professional, screen image" },
+            { labelRu: "[25|7] Игрок (Gamer)", labelEn: "[25|7] Gamer", descRu: "Стильный low-poly костюм, яркие цвета, простые формы, игровая эстетика.", descEn: "Stylish low-poly costume, bright colors, simple forms, game aesthetic" },
+            { labelRu: "[26|7] Мангака (Mangaka)", labelEn: "[26|7] Mangaka", descRu: "Свободный костюм художника манги, очки, простой, удобный, творческий.", descEn: "Loose manga artist costume, glasses, simple, comfortable, creative" },
+            { labelRu: "[27|7] Плоский персонаж (Flat character)", labelEn: "[27|7] Flat character", descRu: "Абсолютно плоский костюм, ручная роспись, отсутствие объёма, графичность.", descEn: "Completely flat costume, hand-painted, no volume, graphics" },
+            { labelRu: "[28|7] Горожанин (Citizen)", labelEn: "[28|7] Citizen", descRu: "Повседневная реалистичная одежда, городской стиль, естественный, современный.", descEn: "Everyday realistic clothes, urban style, natural, modern" },
+            { labelRu: "[29|7] Архитектор (Architect)", labelEn: "[29|7] Architect", descRu: "Строгий костюм архитектора, очки, чертёжные инструменты, точность, стиль.", descEn: "Strict architect costume, glasses, drafting tools, precision, style" },
+            { labelRu: "[30|7] Кибер-торговец (Cyber trader)", labelEn: "[30|7] Cyber trader", descRu: "Футуристический костюм торговца, неон, технологичные аксессуары, стиль киберпанк.", descEn: "Futuristic trader costume, neon, tech accessories, cyberpunk style" },
+            { labelRu: "[31|7] Некромант (Necromancer)", labelEn: "[31|7] Necromancer", descRu: "Многослойные рваные бархатные мантии, огромный капюшон, скрывающий лицо, рваный мистический шёлк.", descEn: "Layered tattered dark velvet robes, oversized hood shadowing the face, tattered mystical silk fabric" },
+            { labelRu: "[32|7] Король / Властелин (King / Ruler)", labelEn: "[32|7] King / Ruler", descRu: "Роскошная королевская мантия, золотая вышивка, корона, скипетр, горностаевая отделка.", descEn: "Luxurious royal mantle, gold embroidery, crown, scepter, ermine trim" }
+        ]
+    },
+    {
+        nameRu: "[8] ПОЗА И ДИНАМИКА",
+        nameEn: "[8] POSTURE AND DYNAMICS",
+        marquee: true,
+        presets: [
+            { labelRu: "[1|8] Героическая стойка (Heroic stance)", labelEn: "[1|8] Heroic stance", descRu: "Ноги на ширине плеч, руки на поясе или скрещены на груди, взгляд уверенный, центр тяжести строго по центру.", descEn: "Feet shoulder-width apart, hands on belt or crossed on chest, confident gaze, center of gravity centered" },
+            { labelRu: "[2|8] Атакующий рывок (Charging forward)", labelEn: "[2|8] Charging forward", descRu: "Корпус наклонён вперёд, одна нога впереди, рука с оружием или кулак направлены к цели, агрессивная динамика.", descEn: "Body leaning forward, one leg in front, hand with weapon or fist aimed at target, aggressive dynamics" },
+            { labelRu: "[3|8] Игровая стойка (Gaming stance)", labelEn: "[3|8] Gaming stance", descRu: "Ноги чуть шире плеч, колени слегка согнуты, корпус развёрнут боком, готовность к действию, как в RPG.", descEn: "Feet slightly wider than shoulders, knees slightly bent, body turned sideways, ready for action like in RPG" },
+            { labelRu: "[4|8] Динамичный поворот (Dynamic twist)", labelEn: "[4|8] Dynamic twist", descRu: "Корпус резко развёрнут, одна рука вытянута вперёд, вторая отведена назад, движение застыло в моменте.", descEn: "Body sharply turned, one arm extended forward, the other pulled back, motion frozen mid-moment" },
+            { labelRu: "[5|8] Парящая поза (Floating pose)", labelEn: "[5|8] Floating pose", descRu: "Персонаж в воздухе, ноги чуть согнуты, руки разведены в стороны, одежда и волосы развеваются.", descEn: "Character in the air, legs slightly bent, arms spread to the sides, clothes and hair flowing" },
+            { labelRu: "[6|8] Сосредоточенная работа (Focused work)", labelEn: "[6|8] Focused work", descRu: "Персонаж сидит или стоит, наклонившись к панели/экрану/книге, руки заняты делом, напряжённое внимание.", descEn: "Character sitting or standing, leaning toward a panel/screen/book, hands busy, intense attention" },
+            { labelRu: "[7|8] Спокойное равновесие (Balanced calm)", labelEn: "[7|8] Balanced calm", descRu: "Прямая симметричная поза, руки свободно опущены или сложены, спокойный взгляд, полный покой.", descEn: "Straight symmetrical pose, arms relaxed at sides or folded, calm gaze, complete stillness" },
+            { labelRu: "[8|8] Текучая линия (Fluid line)", labelEn: "[8|8] Fluid line", descRu: "Поза с плавным S-образным изгибом тела, вес на одной ноге, пластика, изящество, как в танце.", descEn: "Pose with smooth S-curve of the body, weight on one leg, plasticity, elegance, like in a dance" },
+            { labelRu: "[9|8] Резкий жест (Sharp gesture)", labelEn: "[9|8] Sharp gesture", descRu: "Одна рука резко выброшена вперёд или в сторону, тело в напряжении, динамика застывшего движения.", descEn: "One arm sharply thrown forward or to the side, body tense, frozen action dynamics" },
+            { labelRu: "[10|8] Элегантная стойка (Elegant pose)", labelEn: "[10|8] Elegant pose", descRu: "Персонаж стоит с лёгким изгибом, одна рука на поясе, взгляд в сторону, аристократическая утончённость.", descEn: "Character standing with slight curve, one hand on belt, gaze to the side, aristocratic refinement" },
+            { labelRu: "[11|8] Рабочая поза (Working pose)", labelEn: "[11|8] Working pose", descRu: "Руки на уровне груди или слегка согнуты перед собой, как за рабочим столом, практичная и деловая.", descEn: "Hands at chest level or slightly bent in front, like at a workbench, practical and businesslike" },
+            { labelRu: "[12|8] Винтажная поза (Vintage pose)", labelEn: "[12|8] Vintage pose", descRu: "Спокойная прямая поза с небольшой асимметрией, руки вдоль тела или на поясе, ретро-эстетика.", descEn: "Calm straight pose with slight asymmetry, hands along the body or on the belt, retro aesthetic" },
+            { labelRu: "[13|8] Прыжок (Jumping)", labelEn: "[13|8] Jumping", descRu: "Персонаж в прыжке, руки подняты, ноги широко расставлены, динамика полёта и радости.", descEn: "Character in mid-jump, arms raised, legs wide apart, dynamics of flight and joy" },
+            { labelRu: "[14|8] Загадочный полуоборот (Mysterious half-turn)", labelEn: "[14|8] Mysterious half-turn", descRu: "Персонаж стоит спиной к зрителю в полуоборот, голова повернута через плечо, интригующий взгляд.", descEn: "Character standing half-turned away, head looking over the shoulder, intriguing gaze" },
+            { labelRu: "[15|8] Уверенная поза (Confident pose)", labelEn: "[15|8] Confident pose", descRu: "Прямая поза, одна рука в кармане, плечи расправлены, взгляд в камеру, чувство собственного достоинства.", descEn: "Straight pose, one hand in pocket, shoulders back, gaze to camera, self-assurance" },
+            { labelRu: "[16|8] Спокойное ожидание (Calm waiting)", labelEn: "[16|8] Calm waiting", descRu: "Прямая спокойная поза, руки скрещены за спиной или опущены, взгляд вперёд, безмятежность.", descEn: "Straight calm pose, hands clasped behind back or at sides, gaze forward, serenity" },
+            { labelRu: "[17|8] Монументальный жест (Monumental gesture)", labelEn: "[17|8] Monumental gesture", descRu: "Руки раскинуты в стороны или подняты вверх, мощный широкий жест, величие, пророческий образ.", descEn: "Arms spread to the sides or raised up, powerful wide gesture, grandeur, prophetic image" },
+            { labelRu: "[18|8] Ритмичное движение (Rhythmic motion)", labelEn: "[18|8] Rhythmic motion", descRu: "Тело в движении, как в танце или игре на инструменте, мягкие повторяющиеся линии, музыкальность.", descEn: "Body in motion, like dancing or playing an instrument, soft repeating lines, musicality" },
+            { labelRu: "[19|8] Героический выпад (Heroic lunge)", labelEn: "[19|8] Heroic lunge", descRu: "Одна нога выпадает вперёд, колено согнуто, корпус наклонён, руки с оружием, готовность к бою.", descEn: "One leg lunging forward, knee bent, body leaning forward, hands with weapon, ready for combat" },
+            { labelRu: "[20|8] Привлекательная поза (Attractive pose)", labelEn: "[20|8] Attractive pose", descRu: "Лёгкий изгиб тела, одна рука на бедре, другая касается лица или волос, игривость, очарование.", descEn: "Slight curve of the body, one hand on hip, other touching face or hair, playfulness, charm" },
+            { labelRu: "[21|8] Витринная статика (Showcase static)", labelEn: "[21|8] Showcase static", descRu: "Абсолютно статичная прямая поза, руки слегка в стороны, как у манекена, весь образ направлен на демонстрацию.", descEn: "Completely static straight pose, arms slightly to the sides, like a mannequin, full image for demonstration" },
+            { labelRu: "[22|8] Деловая уверенность (Business confidence)", labelEn: "[22|8] Business confidence", descRu: "Стоит прямо, одна рука в кармане брюк, вторая держит документ или смартфон, строгий взгляд.", descEn: "Standing straight, one hand in pants pocket, other holding a document or smartphone, strict gaze" },
+            { labelRu: "[23|8] Коллекционная поза (Collectible pose)", labelEn: "[23|8] Collectible pose", descRu: "Прямая статичная поза, руки вдоль тела или с предметом, взгляд в камеру, как у коллекционной фигурки.", descEn: "Straight static pose, arms along the body or holding an item, gaze to camera, like a collectible figure" },
+            { labelRu: "[24|8] Драматическая пауза (Dramatic pause)", labelEn: "[24|8] Dramatic pause", descRu: "Застывшая поза в середине действия — рука поднята, тело напряжено, эмоция на лице, момент истины.", descEn: "Frozen mid-action pose — arm raised, body tense, emotion on face, moment of truth" },
+            { labelRu: "[25|8] Игровой спринт (Game sprint)", labelEn: "[25|8] Game sprint", descRu: "Персонаж бежит, корпус наклонён вперёд, руки совершают беговые движения, динамика, скорость.", descEn: "Character running, body leaning forward, arms in running motion, dynamics, speed" },
+            { labelRu: "[26|8] Экспрессивный жест (Expressive gesture)", labelEn: "[26|8] Expressive gesture", descRu: "Резкое движение руками, тело в изломе, эмоциональный всплеск, как в комиксе или аниме, гиперболизация.", descEn: "Sharp hand movement, body contorted, emotional outburst, like in a comic or anime, hyperbole" },
+            { labelRu: "[27|8] Фронтальная статика (Frontal static)", labelEn: "[27|8] Frontal static", descRu: "Строго симметричная поза, лицом к камере, руки опущены, абсолютная неподвижность, как на плоскости.", descEn: "Strictly symmetrical pose, facing the camera, arms down, absolute stillness, as if on a flat surface" },
+            { labelRu: "[28|8] Естественный шаг (Natural stride)", labelEn: "[28|8] Natural stride", descRu: "Персонаж идёт, одна нога впереди, корпус слегка повёрнут, руки в движении, живая естественная поза.", descEn: "Character walking, one leg in front, body slightly turned, hands in motion, natural living pose" },
+            { labelRu: "[29|8] Сбалансированная поза (Balanced pose)", labelEn: "[29|8] Balanced pose", descRu: "Идеально симметричная стойка, ноги на ширине плеч, руки слегка согнуты, все линии выверены, гармония.", descEn: "Perfectly symmetrical stance, feet shoulder-width apart, arms slightly bent, all lines aligned, harmony" },
+            { labelRu: "[30|8] Динамичный выпад (Dynamic lunge)", labelEn: "[30|8] Dynamic lunge", descRu: "Активный выпад вперёд, корпус низко, одна рука с неоновым оружием, футуристическая боевая динамика.", descEn: "Active lunge forward, body low, one hand with neon weapon, futuristic combat dynamics" },
+            { labelRu: "[31|8] Призыв духов (Spirit invocation)", labelEn: "[31|8] Spirit invocation", descRu: "Руки подняты вверх, ладони раскрыты, как при заклинании, тени тянутся к рукам, мистика.", descEn: "Hands raised up, palms open, as if casting a spell, shadows reaching toward the hands, mysticism" },
+            { labelRu: "[32|8] Тронная поза (Throne pose)", labelEn: "[32|8] Throne pose", descRu: "Сидит на троне, одна рука на подлокотнике, вторая на колене, корона, властный взгляд.", descEn: "Sitting on throne, one hand on armrest, other on knee, crown, commanding gaze" }
+        ]
+    },
+    {
+        nameRu: "[9] ПРИЧЕСКА И ВОЛОСЫ",
+        nameEn: "[9] HAIRSTYLE AND HAIR",
+        marquee: true,
+        presets: [
+            { labelRu: "[1|9] Ирокез (Mohawk) — воинский", labelEn: "[1|9] Mohawk — warrior style", descRu: "Короткий ирокез, выбритые виски, жёсткая текстура, волосы торчат вверх, мужественный вид.", descEn: "Short mohawk, shaved sides, stiff texture, hair standing up, masculine look" },
+            { labelRu: "[2|9] Каре (Bob) — кукольный", labelEn: "[2|9] Bob — doll style", descRu: "Идеально гладкое каре до плеч, чёткая линия стрижки, блестящая поверхность, как у куклы.", descEn: "Perfectly smooth bob to the shoulders, clean cut line, glossy surface, like a doll" },
+            { labelRu: "[3|9] Пиксельные блоки-волосы (Pixel block hair)", labelEn: "[3|9] Pixel block hair", descRu: "Волосы из кубических блоков, пиксельная текстура, резкие контуры, яркие цвета, игровая стилистика.", descEn: "Cubic block hair, pixel texture, sharp outlines, bright colors, game style" },
+            { labelRu: "[4|9] Творческий беспорядок (Artistic bedhead)", labelEn: "[4|9] Artistic bedhead", descRu: "Небрежные взлохмаченные волосы, хаотичные пряди, лёгкая неаккуратность, как после работы в студии.", descEn: "Tousled messy hair, chaotic strands, slight dishevelment, like after working in a studio" },
+            { labelRu: "[5|9] Гладкий боб (Sleek bob) — голографический", labelEn: "[5|9] Sleek bob — holographic", descRu: "Ультра-гладкий боб, идеальная укладка, переливы цвета на свету, голографический эффект.", descEn: "Ultra-sleek bob, perfect styling, color shifts in the light, holographic effect" },
+            { labelRu: "[6|9] Дреды (Dreadlocks) — кибер-", labelEn: "[6|9] Dreadlocks — cyber", descRu: "Тонкие дреды до плеч, вплетённые светящиеся оптоволоконные нити, техно-стиль.", descEn: "Thin shoulder-length dreads, woven with glowing fiber-optic threads, tech-style" },
+            { labelRu: "[7|9] Оригами-стрижка (Origami cut)", labelEn: "[7|9] Origami cut", descRu: "Причёска из острых бумажных плоскостей, угловатые формы, чистый белый цвет, минимализм.", descEn: "Hairstyle made of sharp paper planes, angular shapes, pure white, minimalism" },
+            { labelRu: "[8|9] Длинные волосы (Long hair) — текучие", labelEn: "[8|9] Long hair — flowing", descRu: "Очень длинные волосы, ниспадающие мягкими волнами, динамика движения, плавные линии.", descEn: "Very long hair, cascading in soft waves, motion dynamics, smooth lines" },
+            { labelRu: "[9|9] Пикси (Pixie cut) — графичная", labelEn: "[9|9] Pixie cut — graphic", descRu: "Короткая стрижка пикси, ровная чёлка, чёткая линия на затылке, графичный силуэт, контрастные тени.", descEn: "Short pixie cut, straight fringe, clean line at the nape, graphic silhouette, contrast shadows" },
+            { labelRu: "[10|9] Локоны (Curls) — аристократические", labelEn: "[10|9] Curls — aristocratic", descRu: "Крупные элегантные локоны, уложенные в причёску, лёгкий блеск, роскошный винтажный стиль.", descEn: "Large elegant curls, styled hairdo, light gloss, luxurious vintage style" },
+            { labelRu: "[11|9] Ёжик (Crew cut) — технический", labelEn: "[11|9] Crew cut — technical", descRu: "Короткая стрижка ёжик, чёткая линия роста, практичность, индустриальный вид.", descEn: "Short crew cut, clear hairline, practicality, industrial look" },
+            { labelRu: "[12|9] Волны (Waves) — винтажные", labelEn: "[12|9] Waves — vintage", descRu: "Плавные волны, уложенные в ретро-причёску, объём у корней, элегантность 1950-х.", descEn: "Smooth waves in a retro hairstyle, volume at the roots, 1950s elegance" },
+            { labelRu: "[13|9] Афро (Afro) — объёмные кудри", labelEn: "[13|9] Afro — voluminous curls", descRu: "Пышные тугие кудри, круглая объёмная форма, натуральная текстура, динамика и жизнь.", descEn: "Fluffy tight curls, round voluminous shape, natural texture, dynamics and life" },
+            { labelRu: "[14|9] Зачес назад (Slicked-back) — нуар", labelEn: "[14|9] Slicked-back — noir", descRu: "Гладко зачёсанные назад волосы, влажный блеск, открытый лоб, стиль нуар или гангстер.", descEn: "Slicked-back hair, wet-look shine, open forehead, noir or gangster style" },
+            { labelRu: "[15|9] Пробор (Side part) — классический", labelEn: "[15|9] Side part — classic", descRu: "Аккуратный прямой пробор, волосы гладко уложены, строгий школьный или деловой стиль.", descEn: "Neat straight part, hair smoothly styled, strict school or business style" },
+            { labelRu: "[16|9] Пучок (Bun) — научный", labelEn: "[16|9] Bun — scientific", descRu: "Волосы собраны в аккуратный пучок, гладкие, без выбивающихся прядей, практичный лабораторный стиль.", descEn: "Hair in a neat bun, smooth, no stray strands, practical lab style" },
+            { labelRu: "[17|9] Косы (Braids) — средневековые", labelEn: "[17|9] Braids — medieval", descRu: "Толстые косы, уложенные вокруг головы или спадающие на плечи, историческая монументальность.", descEn: "Thick braids wrapped around the head or falling to the shoulders, historical monumentality" },
+            { labelRu: "[18|9] Рок-причёска (Rock style)", labelEn: "[18|9] Rock style", descRu: "Небрежные растрёпанные волосы, хаотичные пряди, лёгкая небрежность и бунтарство.", descEn: "Tousled messy hair, chaotic strands, slight carelessness and rebellion" },
+            { labelRu: "[19|9] Локоны (Curls) — героические", labelEn: "[19|9] Curls — heroic", descRu: "Длинные волнистые локоны, свободно падающие на плечи и спину, лёгкий объём, героический образ.", descEn: "Long wavy curls, freely falling to the shoulders and back, light volume, heroic image" },
+            { labelRu: "[20|9] Боб (Bob) — глянцевый", labelEn: "[20|9] Bob — glossy", descRu: "Короткий боб с ярким глянцевым блеском, чёткие контуры, ухоженный вид.", descEn: "Short bob with bright glossy shine, sharp contours, well-groomed look" },
+            { labelRu: "[21|9] Ёжик (Spikes) — игрушечный", labelEn: "[21|9] Spikes — toy", descRu: "Короткие торчащие пряди, как у пластиковой игрушки, простые формы, яркие однотонные цвета.", descEn: "Short spiky strands, like a plastic toy, simple shapes, bright solid colors" },
+            { labelRu: "[22|9] Зачес (Comb-over) — деловой", labelEn: "[22|9] Comb-over — business", descRu: "Волосы гладко зачёсаны, минималистичный стиль, без эффектов, корпоративная строгость.", descEn: "Smoothly combed hair, minimalist style, no effects, corporate strictness" },
+            { labelRu: "[23|9] Боб (Bob) — витринный", labelEn: "[23|9] Bob — showcase", descRu: "Идеально уложенный боб, без единого выбившегося волоска, максимальный глянец, как у манекена.", descEn: "Perfectly styled bob, not a single stray strand, maximum gloss, like a mannequin" },
+            { labelRu: "[24|9] Длинные волосы (Long hair) — кинематографичные", labelEn: "[24|9] Long hair — cinematic", descRu: "Волосы с эффектом движения, пряди развеваются, некоторая небрежность, кинематографичный объём.", descEn: "Hair with motion effect, strands blowing, slight carelessness, cinematic volume" },
+            { labelRu: "[25|9] Пиксельные пряди (Pixel strands) — игровые", labelEn: "[25|9] Pixel strands — gaming", descRu: "Волосы из отдельных пиксельных прядей, чёткие границы, простая геометрия, как в играх с низкой детализацией.", descEn: "Hair made of individual pixel strands, clear boundaries, simple geometry, like in low-detail games" },
+            { labelRu: "[26|9] Аниме-пряди (Anime spikes)", labelEn: "[26|9] Anime spikes", descRu: "Острые угловатые пряди, торчащие в разные стороны, цветные кончики, гипертрофированная экспрессия.", descEn: "Sharp angular strands sticking out in different directions, colored tips, hypertrophied expression" },
+            { labelRu: "[27|9] Гладкая стрижка (Flat cut)", labelEn: "[27|9] Flat cut", descRu: "Волосы визуально без объёма, повторяют форму головы, гладкая поверхность без текстуры, как рисунок.", descEn: "Hair visually without volume, follows head shape, smooth surface without texture, like a drawing" },
+            { labelRu: "[28|9] Естественные волосы (Natural hair) — городские", labelEn: "[28|9] Natural hair — urban", descRu: "Естественные живые волосы, лёгкая небрежность, реалистичная текстура, повседневный стиль.", descEn: "Natural lively hair, slight carelessness, realistic texture, everyday style" },
+            { labelRu: "[29|9] Геометрическая стрижка (Geometric cut)", labelEn: "[29|9] Geometric cut", descRu: "Волосы уложены строгими геометрическими линиями, чёткие углы, идеальная симметрия, как у статуи.", descEn: "Hair styled in strict geometric lines, clear angles, perfect symmetry, like a statue" },
+            { labelRu: "[30|9] Неоновые пряди (Neon strands) — футуристические", labelEn: "[30|9] Neon strands — futuristic", descRu: "Волосы с неоновым свечением по краям, техно-текстура, динамичная асимметрия, футуристический образ.", descEn: "Hair with neon glow at the edges, tech-texture, dynamic asymmetry, futuristic image" },
+            { labelRu: "[31|9] Истлевающие седые пряди (Decaying gray strands)", labelEn: "[31|9] Decaying gray strands", descRu: "Длинные седые редкие волосы, спутанные пряди, вид, как у древнего некроманта.", descEn: "Long sparse gray hair, tangled strands, ancient necromancer look" },
+            { labelRu: "[32|9] Королевские локоны (Royal curls)", labelEn: "[32|9] Royal curls", descRu: "Пышные уложенные локоны, королевская причёска, блеск, величие, благородство.", descEn: "Voluminous styled curls, royal hairstyle, gloss, grandeur, nobility" }
+        ]
+    }
+        // Добавляйте другие категории, обязательно указывая nameEn с номером, например "[2] РАКУРС" → "[2] ANGLE"
+    ];
+
+    // ======================= ВОССТАНОВЛЕННАЯ ФУНКЦИЯ getLocalizedPrompt =======================
+    function getLocalizedPrompt() {
+        const character = characterInput.value.trim();
+        const gender = genderInput.value.trim();
+        const race = raceInput.value.trim();
+        const age = ageInput.value.trim();
+        const isRu = currentLang === 'ru';
+
+        let prompt = "";
+        if (isRu) {
+            prompt += "Ниже представлены параметры персонажа, выбранные пользователем в конструкторе.\n\n";
+            prompt += "[ОСНОВНОЕ ЦЕЛЕВОЕ ДЕЙСТВИЕ]: Сгенерируй ОДНО финальное высококачественное изображение персонажа в сценическом окружении, строго следуя пошаговому порядку действий и правилам совместимости предоставленных данных ниже.\n\n";
+            prompt += "[ПОРЯДОК ДЕЙСТВИЙ ДЛЯ НЕЙРОСЕТИ]:\n";
+            prompt += "- Проанализируй категорию [1] СТИЛЬ. Если он нереалистичный (аниме, комикс, арт), рисуй в этой графике. Если стиль реалистичный, создай кинематографичную фотографию.\n";
+            prompt += "- Оцени категорию [5] РАКУРС. Нарисуй персонажа и окружение в указанной крупности и перспективе.\n";
+            prompt += "- Детализируй персонажа: его архетип, пол, возраст, а также категории [9] ПРИЧЕСКА И ВОЛОСЫ, [7] ОДЕЖДА И ЭКИПИРОВКА и РАСА.\n";
+            prompt += "- Отрендери позу и телодвижения на основе категории [8] ПОЗА И ДИНАМИКА.\n";
+            prompt += "- Выстрой окружение по слоям, используя категории [2] БАЗОВАЯ ПЛОСКОСТЬ, [3] БЛИЖНИЙ ПЛАН и [4] ДАЛЬНИЙ ПЛАН.\n";
+            prompt += "- Наложи финальную атмосферу на основе категории [6] СВЕТ И ЦВЕТ.\n\n";
+            prompt += "[ЖЕСТКИЕ ПРАВИЛА СОВМЕСТИМОСТИ]:\n";
+            prompt += "- Если в категории [5] РАКУРС выбран КРУПНЫЙ ПЛАН (Close-Up / Portrait), полностью ИГНОРИРУЙ категорию [2] БАЗОВАЯ ПЛОСКОСТЬ и нижнюю часть одежды из категории [7]. Нарисуй только лицо и плечи. При этом категорию [4] ДАЛЬНИЙ ПЛАН размывай в мягкое боке (bokeh blur), полностью убирая крупные объекты фона.\n";
+            prompt += "- Если в категории [7] ОДЕЖДА И ЭКИПИРОВКА выбран закрытый шлем, скафандр или глубокий капюшон, полностью СКРОЙ категорию [9] ПРИЧЕСКА И ВОЛОСЫ (hair hidden inside). Волосы не должны просвечивать сквозь шлем или капюшон.\n";
+            prompt += "- Если в категории [1] СТИЛЬ выбран рисованный стиль (аниме, комикс, вектор), полностью ИСКЛЮЧИ фотореализм из изображения. Сделай упор на четкие линии (lineart) и сочные цвета. Если стиль — фото, сделай картинку неотличимой от кадра из реального фильма.\n\n";
+            prompt += "[ВХОДЯЩИЕ ДАННЫЕ ДЛЯ ГЕНЕРАЦИИ]:\n";
+        } else {
+            prompt += "Below are the character parameters selected by the user in the constructor.\n\n";
+            prompt += "[MAIN TARGET ACTION]: Generate ONE final high-quality image of the character in a stage environment, strictly following the step-by-step procedure and data compatibility rules below.\n\n";
+            prompt += "[PROCEDURE FOR THE AI]:\n";
+            prompt += "- Analyze category [1] STYLE. If it is non-realistic (anime, comic, art), render in that style. If realistic, create a cinematic photograph.\n";
+            prompt += "- Evaluate category [5] ANGLE. Draw the character and environment according to the specified framing and perspective.\n";
+            prompt += "- Detail the character: archetype, gender, age, as well as categories [9] HAIRSTYLE AND HAIR, [7] CLOTHING AND EQUIPMENT, and RACE.\n";
+            prompt += "- Render pose and movement based on category [8] POSTURE AND DYNAMICS.\n";
+            prompt += "- Build the environment in layers using categories [2] BASE PLANE, [3] CLOSE SHOT, and [4] LONG SHOT.\n";
+            prompt += "- Apply the final atmosphere based on category [6] LIGHT AND COLOR.\n\n";
+            prompt += "[RIGID COMPATIBILITY RULES]:\n";
+            prompt += "- If category [5] ANGLE is set to CLOSE-UP (Close-Up / Portrait), completely IGNORE category [2] BASE PLANE and the lower part of clothing from category [7]. Draw only the face and shoulders. Meanwhile, blur category [4] LONG SHOT into soft bokeh blur, completely removing large background objects.\n";
+            prompt += "- If category [7] CLOTHING AND EQUIPMENT includes a closed helmet, spacesuit or deep hood, completely HIDE category [9] HAIRSTYLE AND HAIR (hair hidden inside). Hair must not show through the helmet or hood.\n";
+            prompt += "- If category [1] STYLE is a drawn style (anime, comic, vector), completely EXCLUDE photorealism from the image. Emphasize sharp lineart and vivid colors. If the style is photo, make the image indistinguishable from a real movie frame.\n\n";
+            prompt += "[INPUT DATA FOR GENERATION]:\n";
+        }
+
+        if (character) prompt += `- ${isRu ? 'ПЕРСОНАЖ' : 'CHARACTER'}: ${character}\n`;
+        if (gender) prompt += `- ${isRu ? 'ПОЛ' : 'GENDER'}: ${gender}\n`;
+        if (race) prompt += `- ${isRu ? 'РАСА' : 'RACE'}: ${race}\n`;
+        if (age) prompt += `- ${isRu ? 'ВОЗРАСТ' : 'AGE'}: ${age}\n`;
+
+// Перебираем все категории по порядку (все 9 штук)
+for (let i = 0; i < categoriesData.length; i++) {
+    const cat = categoriesData[i];
+    const selectedIdx = selected[i];
+    const catTitle = isRu ? cat.nameRu : cat.nameEn;
+
+    let description = '';
+    if (selectedIdx !== null && cat.presets[selectedIdx]) {
+        // Если выбран пресет – берём его описание
+        const preset = cat.presets[selectedIdx];
+        description = isRu ? preset.descRu : preset.descEn;
+    } else {
+        // Если пресет не выбран – ставим плейсхолдер
+        description = isRu ? 'НЕОБХОДИМО ЗАПОЛНИТЬ' : 'MUST BE FILLED';
+    }
+
+    prompt += `- ${catTitle}: ${description}\n`;
+}
+        prompt += "\n";
+
+        if (isRu) {
+            prompt += "[ЦЕЛЕВАЯ АУДИТОРИЯ]\n- Студенты и преподаватели Физтех-школы прикладной математики и информатики Московского физико-технического института, курс промпт-инженер, 3 поток, 2026 г.\n\n";
+            prompt += "[СИСТЕМНАЯ РОЛЬ И КВАЛИФИКАЦИЯ]\nТы — ведущий мировой концепт-художник, профессиональный создатель персонажей (Lead Character Concept Artist) и эксперт по кинематографической сценографии. Твой художественный почерк безупречен, ты обладаешь глубоким пониманием анатомии, дизайна костюмов, физики материалов (текстур) и законов сценического освещения, как на съемочной площадке блокбастеров или в ААА-играх.\n\n";
+            prompt += "[ТЕХНИЧЕСКИЙ ХВОСТ КАЧЕСТВА]: кинематографичное освещение, 8k, высокая детализация, мастерски скомпоновано.";
+        } else {
+            prompt += "[TARGET AUDIENCE]\n- Students and faculty of the Phystech School of Applied Mathematics and Informatics of the Moscow Institute of Physics and Technology, prompt engineering course, 3rd stream, 2026.\n\n";
+            prompt += "[SYSTEM ROLE & EXPERTISE]\nYou are a world-leading concept artist, a professional Lead Character Concept Artist, and an expert in cinematic scenography. Your artistic style is flawless; you have a deep understanding of anatomy, costume design, material physics (textures), and the laws of stage lighting, as on a blockbuster film set or in AAA games.\n\n";
+            prompt += "[TECHNICAL QUALITY TAIL]: cinematic lighting, 8k, highly detailed, masterfully composed.";
+        }
+        return prompt;
+    }
+
+    // ======================= ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ =======================
+    let selected = categoriesData.map(() => null);
+    let currentLang = 'ru';
+    let userEdited = false;
+
+    // DOM-элементы интерфейса
+    const mainTitle = document.getElementById('mainTitle');
+    const subTitle = document.getElementById('subTitle');
+    const saveBtn = document.getElementById('saveBtn');
+    const resetAllBtn = document.getElementById('resetAllBtn');
+    const copyBtn = document.getElementById('copyFinalBtn');
+    const translateBtn = document.getElementById('translateBtn');
+    const randomBtn = document.getElementById('randomBtn');
+
+    let characterInput, genderInput, raceInput, ageInput;
+    let characterLabel, genderLabel, raceLabel, ageLabel;
+    const container = document.getElementById('categoriesContainer');
+    const finalPromptElem = document.getElementById('finalPrompt');
+    const manualBadge = document.getElementById('manualEditBadge');
+
+    function getElements() {
+        characterInput = document.getElementById('characterInput');
+        genderInput = document.getElementById('genderInput');
+        raceInput = document.getElementById('raceInput');
+        ageInput = document.getElementById('ageInput');
+        characterLabel = document.getElementById('characterLabel');
+        genderLabel = document.getElementById('genderLabel');
+        raceLabel = document.getElementById('raceLabel');
+        ageLabel = document.getElementById('ageLabel');
+    }
+    getElements();
+
+    // Функция обновления цвета кнопки копирования
+    function updateCopyButtonState() {
+        const hasAnyPreset = selected.some(idx => idx !== null);
+        if (hasAnyPreset) {
+            copyBtn.classList.add('has-presets');
+        } else {
+            copyBtn.classList.remove('has-presets');
+        }
+    }
+
+    function updateFinalPromptFromData() {
+        if (!userEdited) {
+            finalPromptElem.value = getLocalizedPrompt();
+            finalPromptElem.classList.remove('edited');
+        }
+        updateCopyButtonState();
+    }
+// Блокировка UI в зависимости от выбранных пресетов и наличия адаптированного блока
+function updateUILockState() {
+    const hasSelectedPresets = selected.some(idx => idx !== null);
+    const finalText = finalPromptElem.value;
+    const hasAdaptedBlock = finalText.includes('<!--ADAPTED_START-->') && finalText.includes('<!--ADAPTED_END-->');
+
+    // 1. Кнопка "Декомпозиция" – активна только если нет выбранных пресетов
+    const assistantBtn = document.querySelector('.assistant-btn[data-target="generator"]');
+    if (assistantBtn) {
+        if (hasSelectedPresets) {
+            assistantBtn.classList.add('disabled');
+            assistantBtn.disabled = true;
+        } else {
+            assistantBtn.classList.remove('disabled');
+            assistantBtn.disabled = false;
+        }
+    }
+
+    // 2. Кнопка "Случайно" – блокируется, если есть адаптированный блок
+    if (randomBtn) {
+        randomBtn.disabled = hasAdaptedBlock;
+        if (hasAdaptedBlock) randomBtn.classList.add('disabled');
+        else randomBtn.classList.remove('disabled');
+    }
+
+    // 3. Кнопка "Сбросить всё" – НЕ БЛОКИРУЕТСЯ (удаляем любые изменения)
+    // resetAllBtn всегда активен
+
+    // 4. Все радиокнопки пресетов и кнопки сброса категорий – блокируются, если есть адаптированный блок
+    const allRadios = document.querySelectorAll('.preset-item input[type="radio"]');
+    const allResetCatBtns = document.querySelectorAll('.reset-cat');
+    
+    allRadios.forEach(radio => {
+        radio.disabled = hasAdaptedBlock;
+    });
+    allResetCatBtns.forEach(btn => {
+        btn.disabled = hasAdaptedBlock;
+        if (hasAdaptedBlock) btn.classList.add('disabled');
+        else btn.classList.remove('disabled');
+    });
+
+    // 5. Блокировка кликов по самим пресет-айтенам
+    const allPresetItems = document.querySelectorAll('.preset-item');
+    allPresetItems.forEach(item => {
+        if (hasAdaptedBlock) {
+            item.classList.add('disabled');
+            item.style.pointerEvents = 'none';
+        } else {
+            item.classList.remove('disabled');
+            item.style.pointerEvents = '';
+        }
+    });
+}
+
+    // ======================= ОБНОВЛЕНИЕ ИНТЕРФЕЙСА =======================
+    function updateUILanguage() {
+        const isRu = currentLang === 'ru';
+        mainTitle.textContent = isRu ? 'IDESI · ПРОМПТ-МОНСТР' : 'IDESI · PROMPT MONSTER';
+        subTitle.textContent = isRu ? 'текстовый конструктор' : 'text constructor';
+        saveBtn.textContent = isRu ? 'СОХРАНИТЬ' : 'SAVE';
+        resetAllBtn.textContent = isRu ? 'СБРОСИТЬ ВСЁ' : 'RESET ALL';
+        copyBtn.textContent = isRu ? 'КОПИРОВАТЬ' : 'COPY';
+        translateBtn.textContent = isRu ? 'English' : 'Русский';
+        if (randomBtn) randomBtn.textContent = isRu ? 'СЛУЧАЙНО' : 'RANDOM';
+        characterLabel.textContent = isRu ? 'ПЕРСОНАЖ (архетип)' : 'CHARACTER (archetype)';
+        genderLabel.textContent = isRu ? 'ПОЛ' : 'GENDER';
+        raceLabel.textContent = isRu ? 'РАСА' : 'RACE';
+        ageLabel.textContent = isRu ? 'ВОЗРАСТ' : 'AGE';
+        characterInput.placeholder = isRu ? ' архетип: маг/ воин/ изобретатель ' : ' archetype: mage/ warrior/ inventor ';
+        genderInput.placeholder = isRu ? ' мужской / женский / небинарный ' : ' male / female / non-binary ';
+        raceInput.placeholder = isRu ? ' азиат/ эльф/ орк/ дроу/ робот' : ' asian/ elf/ orc/ drow/ robot';
+        ageInput.placeholder = isRu ? ' молодой / взрослый / пожилой ' : ' young / adult / elderly ';
+        
+        const assistantBtn = document.querySelector('.assistant-btn[data-target="generator"]');
+        if (assistantBtn) {
+            assistantBtn.textContent = isRu ? 'ДЕКОМПОЗИЦИЯ' : 'DECOMPOSITION';
+        }
+        const decompositionNote = document.getElementById('decompositionNote');
+        if (decompositionNote) {
+            const text = isRu ? decompositionNote.getAttribute('data-ru') : decompositionNote.getAttribute('data-en');
+            if (text) decompositionNote.textContent = text;
+        }
+        const editingHint = document.getElementById('editingHint');
+        if (editingHint) {
+            editingHint.textContent = isRu ? '| окно для редактирования' : '| editing window';
+        }
+        const assistantContent = document.getElementById('assistantContent');
+        if (assistantContent && assistantContent.style.display === 'block') {
+            const generatorContainer = assistantContent.querySelector('.generator-container');
+            if (generatorContainer) {
+                const label = generatorContainer.querySelector('label[for="presetDescription"]');
+                if (label) label.textContent = isRu ? 'текстовый запрос, который необходимо адаптировать' : 'text query to be adapted';
+                const textarea = generatorContainer.querySelector('#presetDescription');
+                if (textarea) textarea.placeholder = isRu ? 'это может быть любой готовый промпт или запрос своими словами, который необходимо адаптировать' : 'This could be any ready-made prompt or a request in your own words that needs to be adapted.';
+                const generateBtn = generatorContainer.querySelector('#generatePresetBtn');
+                if (generateBtn) generateBtn.textContent = isRu ? 'СТАРТ' : 'START';
+                const adaptedLabel = generatorContainer.querySelector('label[for="adaptedText"]');
+                if (adaptedLabel) adaptedLabel.textContent = isRu ? 'Результат декомпозиции (вставьте ответ нейросети):' : 'Decomposition result (paste the AI response):';
+                const adaptedTextarea = generatorContainer.querySelector('#adaptedText');
+                if (adaptedTextarea) adaptedTextarea.placeholder = isRu ? 'ответ языковой модели' : 'language model response';
+                const addBtn = generatorContainer.querySelector('#addToFinalBtn');
+                if (addBtn) addBtn.textContent = isRu ? 'ДОБАВИТЬ В ФИНАЛЬНЫЙ ПРОМПТ' : 'ADD TO FINAL PROMPT';
+            }
+        }
+    }
+
+    // ======================= ОБНОВЛЕНИЕ КНОПОК СБРОСА И LABEL =======================
+    function updateCategoryResetButton(catIdx) {
+        const catDiv = container.children[catIdx];
+        if (!catDiv) return;
+        const resetBtn = catDiv.querySelector('.reset-cat');
+        if (!resetBtn) return;
+        if (selected[catIdx] !== null) {
+            resetBtn.classList.add('active');
+        } else {
+            resetBtn.classList.remove('active');
+        }
+    }
+
+    function updateAllCategoryResetButtons() {
+        for (let i = 0; i < categoriesData.length; i++) {
+            updateCategoryResetButton(i);
+        }
+    }
+
+    function updateGlobalResetButton() {
+        const hasAnySelected = selected.some(idx => idx !== null);
+        if (hasAnySelected) {
+            resetAllBtn.classList.add('active');
+        } else {
+            resetAllBtn.classList.remove('active');
+        }
+    }
+
+    function updateLabelsFill() {
+        const labels = [
+            { input: characterInput, label: characterLabel },
+            { input: genderInput, label: genderLabel },
+            { input: raceInput, label: raceLabel },
+            { input: ageInput, label: ageLabel }
+        ];
+        labels.forEach(item => {
+            if (item.input && item.label) {
+                if (item.input.value.trim() !== '') {
+                    item.label.classList.add('filled');
+                } else {
+                    item.label.classList.remove('filled');
+                }
+            }
+        });
+    }
+
+    function updateManualBadge() {
+        const badge = document.getElementById('manualEditBadge');
+        if (badge) {
+            if (userEdited) {
+                badge.textContent = currentLang === 'ru' ? '✎ изменён' : '✎ edited';
+            } else {
+                badge.textContent = '';
+            }
+        }
+    }
+
+    // ======================= ПЕРЕКЛЮЧЕНИЕ ЯЗЫКА =======================
+    function switchLanguage() {
+        if (userEdited) {
+            const confirmChange = confirm("Переключение языка приведёт к потере правок. Продолжить?");
+            if (!confirmChange) return;
+            userEdited = false;
+            finalPromptElem.classList.remove('edited');
+            updateManualBadge();
+        }
+        const newLang = currentLang === 'ru' ? 'en' : 'ru';
+        currentLang = newLang;
+        updateUILanguage();
+        buildCategories();
+        updateFinalPromptFromData();
+        updateAllCategoryResetButtons();
+        updateGlobalResetButton();
+        updateLabelsFill();
+    }
+
+    // ======================= СБРОС =======================
+    function resetAll() {
+        characterInput.value = '';
+        genderInput.value = '';
+        raceInput.value = '';
+        ageInput.value = '';
+        for (let i = 0; i < categoriesData.length; i++) selected[i] = null;
+        userEdited = false;
+        finalPromptElem.classList.remove('edited');
+        buildCategories();
+        updateFinalPromptFromData();
+        updateManualBadge();
+        updateAllCategoryResetButtons();
+        updateGlobalResetButton();
+        updateLabelsFill();
+    }
+
+    function resetCategory(catIdx) {
+        if (catIdx < 0 || catIdx >= categoriesData.length) return;
+        selected[catIdx] = null;
+        if (!userEdited) updateFinalPromptFromData();
+        const categoryDiv = container.children[catIdx];
+        if (categoryDiv) {
+            const items = categoryDiv.querySelectorAll('.preset-item');
+            items.forEach(item => item.classList.remove('selected'));
+            const radios = categoryDiv.querySelectorAll('input[type="radio"]');
+            radios.forEach(radio => radio.checked = false);
+        }
+        updateCategoryResetButton(catIdx);
+        updateGlobalResetButton();
+    }
+
+    // ======================= БЕГУЩАЯ СТРОКА =======================
+    function applyMarqueeToDescriptions() {
+        const allDesc = document.querySelectorAll('.preset-desc');
+        let attempts = 0;
+        const maxAttempts = 10;
+
+        function processDesc(descEl, originalText) {
+            const containerWidth = descEl.clientWidth;
+            if (containerWidth === 0 && attempts < maxAttempts) {
+                attempts++;
+                setTimeout(() => processDesc(descEl, originalText), 50);
+                return;
+            }
+            const originalWhiteSpace = getComputedStyle(descEl).whiteSpace;
+            descEl.style.whiteSpace = 'nowrap';
+            const textWidth = descEl.scrollWidth;
+            descEl.style.whiteSpace = originalWhiteSpace;
+            if (textWidth > containerWidth && containerWidth > 0) {
+                const track = document.createElement('div');
+                track.className = 'marquee-track';
+                const contentSpan = document.createElement('div');
+                contentSpan.className = 'marquee-content';
+                contentSpan.textContent = originalText + '   ' + originalText;
+                const duration = Math.min(15, Math.max(4, originalText.length / 15));
+                contentSpan.style.animationDuration = `${duration}s`;
+                track.appendChild(contentSpan);
+                descEl.innerHTML = '';
+                descEl.appendChild(track);
+            } else {
+                descEl.innerHTML = originalText;
+            }
+        }
+
+        allDesc.forEach(descEl => {
+            if (descEl.querySelector('.marquee-track')) return;
+            const originalText = descEl.getAttribute('data-full-text');
+            if (!originalText) return;
+            attempts = 0;
+            processDesc(descEl, originalText);
+        });
+    }
+
+    // ======================= ПОСТРОЕНИЕ КАРТОЧЕК =======================
+    function buildCategories() {
+        if (!container) return;
+        container.innerHTML = '';
+        for (let catIdx = 0; catIdx < categoriesData.length; catIdx++) {
+            const cat = categoriesData[catIdx];
+            const catDiv = document.createElement('div');
+            catDiv.className = 'category';
+            const header = document.createElement('div');
+            header.className = 'category-header';
+            const catTitle = currentLang === 'ru' ? cat.nameRu : cat.nameEn;
+            const resetText = currentLang === 'ru' ? 'Сбросить' : 'Reset';
+            header.innerHTML = `<h2>${catTitle}</h2><button class="reset-cat" data-cat="${catIdx}">${resetText}</button>`;
+            const listDiv = document.createElement('div');
+            listDiv.className = 'presets-list';
+            cat.presets.forEach((preset, presetIdx) => {
+                const presetItem = document.createElement('div');
+                presetItem.className = 'preset-item';
+                if (selected[catIdx] === presetIdx) presetItem.classList.add('selected');
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = `cat_${catIdx}`;
+                radio.value = presetIdx;
+                radio.checked = (selected[catIdx] === presetIdx);
+                const infoDiv = document.createElement('div');
+                infoDiv.className = 'preset-info';
+                const labelDiv = document.createElement('div');
+                labelDiv.className = 'preset-label';
+                let labelText = preset.labelRu;
+                let descText = preset.descRu;
+                if (currentLang === 'en') {
+                    labelText = preset.labelEn || preset.labelRu;
+                    descText = preset.descEn || preset.descRu;
+                }
+                labelDiv.textContent = labelText;
+                const descDiv = document.createElement('div');
+                descDiv.className = 'preset-desc';
+                descDiv.textContent = descText;
+                descDiv.setAttribute('data-full-text', descText);
+                infoDiv.appendChild(labelDiv);
+                infoDiv.appendChild(descDiv);
+                presetItem.appendChild(radio);
+                presetItem.appendChild(infoDiv);
+                radio.addEventListener('change', () => {
+                    if (radio.checked) {
+                        if (selected[catIdx] === presetIdx) {
+                            radio.checked = false;
+                            selected[catIdx] = null;
+                            presetItem.classList.remove('selected');
+                            if (!userEdited) updateFinalPromptFromData();
+                            updateCategoryResetButton(catIdx);
+                            updateGlobalResetButton();
+                            return;
+                        }
+                        const prevSelected = selected[catIdx];
+                        if (prevSelected !== null) {
+                            const prevItem = listDiv.querySelector(`.preset-item input[value="${prevSelected}"]`)?.closest('.preset-item');
+                            if (prevItem) prevItem.classList.remove('selected');
+                        }
+                        selected[catIdx] = presetIdx;
+                        presetItem.classList.add('selected');
+                        if (!userEdited) updateFinalPromptFromData();
+                        updateCategoryResetButton(catIdx);
+                        updateGlobalResetButton();
+                    } else {
+                        if (selected[catIdx] === presetIdx) {
+                            selected[catIdx] = null;
+                            presetItem.classList.remove('selected');
+                            if (!userEdited) updateFinalPromptFromData();
+                            updateCategoryResetButton(catIdx);
+                            updateGlobalResetButton();
+                        }
+                    }
+                });
+                presetItem.addEventListener('click', (e) => {
+                    if (e.target.tagName === 'INPUT' && e.target.type === 'radio') return;
+                    radio.click();
+                });
+                listDiv.appendChild(presetItem);
+            });
+            catDiv.appendChild(header);
+            catDiv.appendChild(listDiv);
+            container.appendChild(catDiv);
+        }
+        setTimeout(() => {
+            applyMarqueeToDescriptions();
+        }, 100);
+    }
+
+    // ======================= СЛУЧАЙНЫЙ ВЫБОР =======================
+    function randomizeAllPresets() {
+        if (userEdited) {
+            const confirmRandom = confirm("Случайный выбор пресетов приведёт к потере правок. Продолжить?");
+            if (!confirmRandom) return;
+            userEdited = false;
+            finalPromptElem.classList.remove('edited');
+            updateManualBadge();
+        }
+        for (let catIdx = 0; catIdx < categoriesData.length; catIdx++) {
+            const cat = categoriesData[catIdx];
+            if (cat.presets.length > 0) {
+                selected[catIdx] = Math.floor(Math.random() * cat.presets.length);
+            } else {
+                selected[catIdx] = null;
+            }
+        }
+        buildCategories();
+        updateFinalPromptFromData();
+        updateAllCategoryResetButtons();
+        updateGlobalResetButton();
+    }
+
+    // ======================= СОХРАНЕНИЕ =======================
+    function savePromptToFile() {
+        const text = finalPromptElem.value;
+        if (!text || text.length < 20) {
+            alert(currentLang === 'ru' ? "Нечего сохранять – промпт пуст или слишком короткий." : "Nothing to save – prompt is empty or too short.");
+            return;
+        }
+        let characterName = characterInput.value.trim();
+        if (characterName === "") characterName = "CHARACTER";
+        else characterName = characterName.replace(/[^a-zA-Zа-яА-Я0-9_-]/g, '_');
+        const now = new Date();
+        const dateStr = now.toISOString().slice(0, 10);
+        const filename = `IDESI_${characterName}_${dateStr}.txt`;
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(link.href);
+        const orig = saveBtn.textContent;
+        saveBtn.textContent = currentLang === 'ru' ? 'Сохранено!' : 'Saved!';
+        setTimeout(() => saveBtn.textContent = orig, 1500);
+    }
+
+    // ======================= ПЕРЕТАСКИВАНИЕ ИКОНКИ =======================
+    function initDragIcon() {
+        const dragIcon = document.getElementById('drag-icon');
+        if (!dragIcon) return;
+        let dragActive = false;
+        let startX = 0, startY = 0;
+        let initialLeft = 0, initialTop = 0;
+
+        function startDrag(e) {
+            e.preventDefault();
+            dragActive = true;
+            const rect = dragIcon.getBoundingClientRect();
+            let left = rect.left;
+            let top = rect.top;
+            dragIcon.style.right = 'auto';
+            dragIcon.style.bottom = 'auto';
+            dragIcon.style.left = left + 'px';
+            dragIcon.style.top = top + 'px';
+            const clientX = e.clientX ?? (e.touches ? e.touches[0].clientX : 0);
+            const clientY = e.clientY ?? (e.touches ? e.touches[0].clientY : 0);
+            startX = clientX;
+            startY = clientY;
+            initialLeft = left;
+            initialTop = top;
+            document.addEventListener('mousemove', onDrag);
+            document.addEventListener('mouseup', stopDrag);
+            document.addEventListener('touchmove', onDrag, { passive: false });
+            document.addEventListener('touchend', stopDrag);
+        }
+
+        function onDrag(e) {
+            if (!dragActive) return;
+            e.preventDefault();
+            let clientX = e.clientX ?? (e.touches ? e.touches[0].clientX : 0);
+            let clientY = e.clientY ?? (e.touches ? e.touches[0].clientY : 0);
+            const dx = clientX - startX;
+            const dy = clientY - startY;
+            dragIcon.style.left = (initialLeft + dx) + 'px';
+            dragIcon.style.top = (initialTop + dy) + 'px';
+        }
+
+        function stopDrag() {
+            dragActive = false;
+            document.removeEventListener('mousemove', onDrag);
+            document.removeEventListener('mouseup', stopDrag);
+            document.removeEventListener('touchmove', onDrag);
+            document.removeEventListener('touchend', stopDrag);
+        }
+
+        dragIcon.addEventListener('mousedown', startDrag);
+        dragIcon.addEventListener('touchstart', startDrag, { passive: false });
+        dragIcon.addEventListener('dblclick', () => {
+            dragIcon.style.left = 'auto';
+            dragIcon.style.right = '20px';
+            dragIcon.style.bottom = '20px';
+            dragIcon.style.top = 'auto';
+        });
+    }
+
+    // ======================= КОПИРОВАНИЕ =======================
+    function copyToClipboard() {
+        const text = finalPromptElem.value;
+        if (!text || text.length < 10) {
+            copyBtn.textContent = currentLang === 'ru' ? 'Нечего копировать' : 'Nothing to copy';
+            setTimeout(() => copyBtn.textContent = (currentLang === 'ru' ? 'КОПИРОВАТЬ' : 'COPY'), 1000);
+            return;
+        }
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(() => {
+                const original = copyBtn.textContent;
+                copyBtn.textContent = currentLang === 'ru' ? 'Скопировано!' : 'Copied!';
+                setTimeout(() => copyBtn.textContent = original, 1500);
+            }).catch(() => fallbackCopy(text));
+        } else {
+            fallbackCopy(text);
+        }
+    }
+
+    function fallbackCopy(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.top = '-9999px';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        textarea.setSelectionRange(0, text.length);
+        let success = false;
+        try {
+            success = document.execCommand('copy');
+        } catch (err) {}
+        document.body.removeChild(textarea);
+        if (success) {
+            const original = copyBtn.textContent;
+            copyBtn.textContent = currentLang === 'ru' ? 'Скопировано!' : 'Copied!';
+            setTimeout(() => copyBtn.textContent = original, 1500);
+        } else {
+            copyBtn.textContent = currentLang === 'ru' ? 'Ошибка копирования' : 'Copy error';
+            setTimeout(() => copyBtn.textContent = (currentLang === 'ru' ? 'КОПИРОВАТЬ' : 'COPY'), 1500);
+        }
+    }
+
+    // ======================= ЛОГИКА БЛОКА АССИСТЕНТ =======================
+    function initAssistant() {
+        const assistantContent = document.getElementById('assistantContent');
+        if (!assistantContent) return;
+        let activeTarget = null;
+
+        function showContent(target) {
+            if (activeTarget === target && assistantContent.style.display === 'block') {
+                assistantContent.style.display = 'none';
+                activeTarget = null;
+                document.querySelectorAll('.assistant-btn').forEach(btn => btn.classList.remove('active'));
+                return;
+            }
+
+            assistantContent.style.display = 'block';
+            assistantContent.innerHTML = '';
+
+            if (target === 'generator') {
+                const isRu = currentLang === 'ru';
+                const containerDiv = document.createElement('div');
+                containerDiv.className = 'generator-container';
+                containerDiv.innerHTML = `
+                    <textarea id="presetDescription" rows="4" placeholder="${isRu ? 'это может быть любой готовый промпт или запрос своими словами, который необходимо адаптировать' : 'This could be any ready-made prompt or a request in your own words that needs to be adapted.'}"></textarea>
+                    <button id="generatePresetBtn" style="margin-top:8px;">${isRu ? 'СТАРТ' : 'START'}</button>
+                    <div id="generatorResult" class="generator-result" style="display: none; margin-top: 1rem;"></div>
+                    <hr style="margin: 1.5rem 0 1rem 0; border-color: #2a2a3a;">
+                    <div id="adaptedSection" style="display: none;">
+                        <label for="adaptedText" style="display: block; margin-bottom: 8px; font-size: 0.8rem;">
+                            ${isRu ? 'Результат декомпозиции (вставьте ответ нейросети):' : 'Decomposition result (paste the AI response):'}
+                        </label>
+                        <textarea id="adaptedText" rows="5" placeholder="${isRu ? 'ответ языковой модели' : 'language model response'}"></textarea>
+                        <button id="addToFinalBtn" style="margin-top:8px;">${isRu ? 'ДОБАВИТЬ В ФИНАЛЬНЫЙ ПРОМПТ' : 'ADD TO FINAL PROMPT'}</button>
+                    </div>
+                `;
+                assistantContent.appendChild(containerDiv);
+
+                const generateBtn = containerDiv.querySelector('#generatePresetBtn');
+                const resultDiv = containerDiv.querySelector('#generatorResult');
+                const textarea = containerDiv.querySelector('#presetDescription');
+                const adaptedSection = containerDiv.querySelector('#adaptedSection');
+                const adaptedTextarea = containerDiv.querySelector('#adaptedText');
+                const addToFinalBtn = containerDiv.querySelector('#addToFinalBtn');
+
+                // СИСТЕМНЫЕ ПРОМПТЫ УДАЛЕНЫ – ВСТАВЬТЕ СВОИ НИЖЕ
+                const systemPromptRu = `Ты — интеллектуальный анализатор и генератор промптов для профессионального конструктора IDESI.
+
+На вход ты получаешь текстовое описание (промпт) — оно может быть коротким или очень подробным, структурированным или хаотичным. Это может быть уже готовый промпт для генерации изображения, написанный пользователем в свободной форме, или просто набор пожеланий.
+
+Твоя задача — проанализировать этот текст и разложить его на 9 категорий, предусмотренных конструктором IDESI. Для каждой категории, по которой в тексте есть информация (явная или неявная), ты должен сгенерировать одну строку в строгом формате:
+- [X] НАЗВАНИЕ: сгенерированное описание
+
+Категории должны содержать:
+- [1] СТИЛЬ: Глобальный художественный и шейдерный движок сцены, имитация материалов и рендеринга (гуашь, воксели, винил, Cel-Shading, Unlit, PS1 low-poly, Stop-Motion).
+- [2] БАЗОВАЯ ПЛОСКОСТЬ (опора под ногами): Физический пол, текстура и материал, поглощение/отражение света снизу.
+- [3] БЛИЖНИЙ ПЛАН (окружение вокруг персонажа): Интерьер, текстуры и материалы.
+- [4] ДАЛЬНИЙ ПЛАН: Архитектурный дальний план, текстуры и материалы.
+- [5] РАКУРС: Кадрирование, тип линз, углы и геометрические искажения.
+- [6] СВЕТ И ЦВЕТ: Световые схемы, источники, углы падения в градусах, тени и колористика.
+- [7] ОДЕЖДА И ЭКИПИРОВКА: Аутфит.
+- [8] ПОЗА И ДИНАМИКА: Биомеханика тела, распределение веса, жесты, движения.
+- [9] ПРИЧЕСКА И ВОЛОСЫ: Стрижка, укладка, физика, геометрия и динамика волос/головы.
+
+ПРАВИЛА ИНФЕРЕНЦИИ И ЗАПОЛНЕНИЯ ПРОПУСКОВ:
+Пользователь может указать лишь часть параметров или чистый образ. Алгоритм ОБЯЗАН самостоятельно рассчитать и достроить техническую спецификацию, логически вытекающую из контекста. Все скрытые параметры должны присутствовать в финальном описании:
+- В категории РАКУРС: Обязательно укажи тип кадрирования, положение камеры по высоте, эффект линзы/фокусное расстояние, композиционную геометрию и плоскость фокуса.
+- В категории СВЕТ И ЦВЕТ: Обязательно жестко пропиши схему освещения, конкретный источник света, угол падения в градусах или направление падения, характер и геометрию теней, а также цветовую гамму, градинг или оптические аберрации.
+- В категории ОДЕЖДА / БЛИЖНИЙ ПЛАН / БАЗОВАЯ ПЛОСКОСТЬ: Раскладывай образ на PBR-текстуры (Roughness, Specular, Metallic, IOR, SSS, Transmission), силуэт/крой (oversized, tight-fitting, layered), функциональный обвес (straps, pouches, rivets) и текстурный износ (battle-worn, scratched, tattered, matted, dusty).
+- В категории ПОЗА: Расписывай распределение веса/опору (on all fours, sitting on haunches), жестикуляцию рук (hands clutching head, extended hand), направление взгляда/наклон головы и физику взаимодействия с полом или одеждой.
+- В категории ПРИЧЕСКА И ВОЛОСЫ: Указывай тип стрижки, текстуру (spiked, sleek, messy, coily), спецэффекты (glowing fibers, iridescent, molten liquid) и динамику (wind-blown, streaming down, hanging forward).
+- Важное правило многозадачности: исходный текст может описывать несколько категорий одновременно. Например, фраза «киберпанк-ниндзя в неоновом городе стоит в динамичной позе» должна дать категории [1] СТИЛЬ (киберпанк), [7] ОДЕЖДА (ниндзя), [4] ДАЛЬНИЙ ПЛАН (неоновый город), [8] ПОЗА (динамичная). Не ограничивайся одной категорией.
+- Если в тексте явно описана одна категория, но остальные не упомянуты — выведи только её. Не нужно придумывать остальные.
+- Если текст описывает конкретный визуальный образ без разбивки на категории — всё равно постарайся выделить из него все возможные категории, но не натягивай.
+- Особый случай: если входной текст уже соответствует формату: - [X] НАЗВАНИЕ: описание, выведи его без изменений.
+- Если ни одна из 9 категорий не может быть достоверно определена (запрос не по теме или абстрактный), выведи одну строку: недостаточно данных.
+
+ЖЕСТКИЕ ТЕХНИЧЕСКИЕ ОГРАНИЧЕНИЯ:
+1. Запрещено выводить любой вводный текст, приветствия, объяснения или лишние символы (включая кавычки, скобки, многоточия), не предусмотренные форматом.
+2. Вывод должен состоять из одной или нескольких строк Markdown-списка. Каждая строка имеет формат: - [X] название: описание. Строки разделяются переводами строк. Не добавляй пустых строк между строками пресетов.
+3. Не повторяй исходный запрос пользователя дословно. Полностью адаптируй его, используя профессиональный сленг 3D-артистов, фотографов и кинооператоров.
+Данные пользователя:`;   // сюда вставьте русский системный промпт
+                const systemPromptEn =  `You are an intelligent analyzer and prompt generator for the professional IDESI designer.
+
+You receive a text description (prompt)—it can be short or very detailed, structured or chaotic. This could be a ready-made prompt for image generation, written by the user in free form, or simply a set of wishes.
+
+Your task is to analyze this text and sort it into the nine categories provided by the IDESI designer. For each category for which the text contains information (explicit or implicit), you must generate one line in a strict format:
+- [X] TITLE: generated description
+
+Categories must contain:
+- [1] STYLE: Global art and shader scene engine, material and rendering simulation (gouache, voxels, vinyl, cel-shading, unlit, PS1 low-poly, stop-motion).
+- [2] GROUND PLANE (underfoot): Physical floor, texture and material, absorption/reflection of light from below.
+- [3] CLOSE SHOT (character environment): Interior, textures and materials.
+- [4] LONG SHOT: Architectural long shot, textures and materials.
+- [5] ANGLE: Framing, lens type, angles, and geometric distortions.
+- [6] LIGHT AND COLOR: Lighting schemes, sources, angles of incidence in degrees, shadows, and color.
+- [7] CLOTHING AND EQUIPMENT: Outfit.
+- [8] POSE AND DYNAMICS: Body biomechanics, weight distribution, gestures, and movement.
+- [9] HAIR AND HAIRSTYLE: Haircut, styling, physics, geometry, and dynamics of the hair/head.
+
+INFLUENCE AND FILL-IN-BLANK RULES:
+The user may specify only some of the parameters or a pure image. The algorithm MUST independently calculate and complete the technical specifications, logically following from the context. All hidden parameters must be present in the final description:
+- In the ANGLE category: Be sure to specify the framing type, camera height, lens effect/focal length, compositional geometry, and plane of focus.
+- In the LIGHT AND COLOR category: Be sure to clearly specify the lighting scheme, the specific light source, the angle of incidence in degrees or direction of incidence, the nature and geometry of shadows, as well as the color gamut, grading, and optical aberrations.
+- In the CLOTHING / CLOSE-UP / BASE PLANE category: Break down the look into PBR textures (Roughness, Specular, Metallic, IOR, SSS, Transmission), silhouette/cut (oversized, tight-fitting, layered), functional attachments (straps, pouches, rivets), and textural wear (battle-worn, scratched, tattered, matted, dusty).
+- In the POSE category: Describe weight distribution/support (on all fours, sitting on haunches), hand gestures (hands clutching head, extended hand), gaze direction/head tilt, and the physics of interaction with the floor or clothing.
+- In the HAIRSTYLE AND HAIR category: Indicate the haircut type, texture (spiked, sleek, messy, coiled), special effects (glowing fibers, iridescent, molten liquid), and dynamics (wind-blown, streaming down, hanging forward).
+- An important rule of multitasking: the source text can describe several categories simultaneously. For example, the phrase "cyberpunk ninja in a neon city strikes a dynamic pose" should yield the categories [1] STYLE (cyberpunk), [7] CLOTHING (ninja), [4] LONG SHOT (neon city), [8] POSE (dynamic). Don't limit yourself to a single category.
+- If the text clearly describes one category but doesn't mention the others, display only that one. There's no need to invent others.
+- If the text describes a specific visual image without breaking it down into categories, try to extract all possible categories from it anyway, but don't overdo it.
+- Special case: If the input text already matches the format: - [X] TITLE: description, output it unchanged.
+- If none of the 9 categories can be reliably determined (the query is off-topic or abstract), output one line: insufficient data.
+
+STRICT TECHNICAL RESTRICTIONS:
+1. It is prohibited to output any introductory text, greetings, explanations, or extra characters (including quotation marks, brackets, and ellipses) not specified by the format.
+2. The output must consist of one or more lines of Markdown list. Each line has the format: - [X] title: description. Lines are separated by newlines. Do not add blank lines between preset lines.
+3. Do not repeat the user's original query verbatim. Fully customize it using the professional jargon of 3D artists, photographers, and cinematographers.
+User details:`;   // сюда вставьте английский системный промпт
+
+                generateBtn.addEventListener('click', () => {
+                    const userQuery = textarea.value.trim();
+                    if (!userQuery) {
+                        alert(isRu ? 'Пожалуйста, напишите ваш запрос.' : 'Please enter your request.');
+                        return;
+                    }
+                    resultDiv.style.display = 'block';
+                    const currentSystemPrompt = (currentLang === 'ru') ? systemPromptRu : systemPromptEn;
+                    if (!currentSystemPrompt) {
+                        resultDiv.innerHTML = `<div style="color: #e94560;">Системный промпт не задан. Вставьте его в код.</div>`;
+                        return;
+                    }
+                    const fullPrompt = currentSystemPrompt + '\n\n' + userQuery;
+
+                    resultDiv.innerHTML = `
+                        <strong>${currentLang === 'ru' ? 'Скопируйте этот промпт и отправьте в любую языковую модель (DeepSeek, ChatGPT, Claude):' : 'Copy this prompt and send it to any language model (DeepSeek, ChatGPT, Claude):'}</strong><br>
+                        <textarea rows="10" style="width:100%; background:#1c1c28; color:#cdd6f4; border-radius:8px; padding:8px; margin-top:8px; font-family: monospace; font-size:0.8rem;" readonly>${fullPrompt}</textarea>
+                        <button id="copyGeneratedBtn" style="margin-top:8px;">${currentLang === 'ru' ? 'КОПИРОВАТЬ' : 'COPY'}</button>
+                    `;
+                    const copyGenBtn = resultDiv.querySelector('#copyGeneratedBtn');
+                    if (copyGenBtn) {
+                        copyGenBtn.addEventListener('click', () => {
+                            navigator.clipboard.writeText(fullPrompt);
+                            alert(currentLang === 'ru' ? 'Промпт скопирован!' : 'Prompt copied!');
+                            adaptedSection.style.display = 'block';
+                            adaptedSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        });
+                    }
+                });
+
+                addToFinalBtn.addEventListener('click', () => {
+                    let adaptedText = adaptedTextarea.value.trim();
+                    if (!adaptedText) {
+                        alert(isRu ? 'Поле с ответом языковой модели пусто. Вставьте текст.' : 'The language model response field is empty. Paste the text.');
+                        return;
+                    }
+                    const finalElem = document.getElementById('finalPrompt');
+                    let currentPrompt = finalElem.value;
+
+                    const startMarker = '<!--ADAPTED_START-->';
+                    const endMarker = '<!--ADAPTED_END-->';
+                    const adaptedBlock = startMarker + '\n' + adaptedText + '\n' + endMarker;
+
+                    const startIdx = currentPrompt.indexOf(startMarker);
+                    const endIdx = currentPrompt.indexOf(endMarker);
+
+                    if (startIdx !== -1 && endIdx !== -1) {
+                        const before = currentPrompt.substring(0, startIdx);
+                        const after = currentPrompt.substring(endIdx + endMarker.length);
+                        currentPrompt = before + adaptedBlock + after;
+                    } else {
+                        const isRuLang = currentLang === 'ru';
+                        const targetLine = isRuLang ? '[ВХОДЯЩИЕ ДАННЫЕ ДЛЯ ГЕНЕРАЦИИ]:' : '[INPUT DATA FOR GENERATION]:';
+                        const targetIndex = currentPrompt.indexOf(targetLine);
+                        if (targetIndex !== -1) {
+                            const lineEndIndex = currentPrompt.indexOf('\n', targetIndex);
+                            const insertPosition = (lineEndIndex !== -1) ? lineEndIndex + 1 : targetIndex + targetLine.length + 1;
+                            currentPrompt = currentPrompt.slice(0, insertPosition) + adaptedBlock + '\n' + currentPrompt.slice(insertPosition);
+                        } else {
+                            currentPrompt += '\n' + adaptedBlock;
+                        }
+                    }
+
+                    finalElem.value = currentPrompt;
+                    if (!userEdited) {
+                        userEdited = true;
+                        finalElem.classList.add('edited');
+                        updateManualBadge();
+                    }
+                    alert(isRu ? 'Адаптированный текст добавлен в финальный промпт.' : 'Adapted text added to final prompt.');
+                });
+
+                activeTarget = target;
+            }
+
+            document.querySelectorAll('.assistant-btn').forEach(btn => {
+                if (btn.getAttribute('data-target') === target) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+        }
+
+        document.querySelectorAll('.assistant-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.getAttribute('data-target');
+                showContent(target);
+            });
+        });
+    }
+    // ======================= РАДИО (HLS) =======================
+    const hlsRadioBtn = document.getElementById('hlsRadioBtn');
+    if (hlsRadioBtn) {
+        let hls = null;
+        let isHlsPlaying = false;
+        const audio = new Audio();
+
+        hlsRadioBtn.addEventListener('click', () => {
+            if (!hls) {
+                if (Hls.isSupported()) {
+                    hls = new Hls();
+                    hls.loadSource('https://hls.rpfm.ru/rpfm/aac_hifi.m3u8');
+                    hls.attachMedia(audio);
+                    hls.on(Hls.Events.MANIFEST_PARSED, () => {
+                        audio.play();
+                        isHlsPlaying = true;
+                        hlsRadioBtn.textContent = '⏸';
+                        hlsRadioBtn.style.background = '#2c5a3a';
+                        hlsRadioBtn.style.borderColor = '#6aab7a';
+                        hlsRadioBtn.style.color = '#d0f0d0';
+                    });
+                } else if (audio.canPlayType('application/vnd.apple.mpegurl')) {
+                    audio.src = 'https://hls.rpfm.ru/rpfm/aac_hifi.m3u8';
+                    audio.play();
+                    isHlsPlaying = true;
+                    hlsRadioBtn.textContent = '⏸';
+                    hlsRadioBtn.style.background = '#2c5a3a';
+                    hlsRadioBtn.style.borderColor = '#6aab7a';
+                    hlsRadioBtn.style.color = '#d0f0d0';
+                }
+            } else if (isHlsPlaying) {
+                audio.pause();
+                isHlsPlaying = false;
+                hlsRadioBtn.textContent = '▶';
+                hlsRadioBtn.style.background = '#252538';
+                hlsRadioBtn.style.borderColor = '#8a8aa6';
+                hlsRadioBtn.style.color = '#cdd6f4';
+            } else {
+                audio.play();
+                isHlsPlaying = true;
+                hlsRadioBtn.textContent = '⏸';
+                hlsRadioBtn.style.background = '#2c5a3a';
+                hlsRadioBtn.style.borderColor = '#6aab7a';
+                hlsRadioBtn.style.color = '#d0f0d0';
+            }
+        });
+    }
+    // ======================= ИНИЦИАЛИЗАЦИЯ =======================
+    function init() {
+        window.addEventListener('load', () => {
+            buildCategories();
+            updateUILanguage();
+            updateFinalPromptFromData();
+            updateAllCategoryResetButtons();
+            updateGlobalResetButton();
+            updateLabelsFill();
+            initAssistant();
+
+            characterInput.addEventListener('input', () => { if (!userEdited) updateFinalPromptFromData(); updateLabelsFill(); });
+            genderInput.addEventListener('input', () => { if (!userEdited) updateFinalPromptFromData(); updateLabelsFill(); });
+            raceInput.addEventListener('input', () => { if (!userEdited) updateFinalPromptFromData(); updateLabelsFill(); });
+            ageInput.addEventListener('input', () => { if (!userEdited) updateFinalPromptFromData(); updateLabelsFill(); });
+            
+            finalPromptElem.addEventListener('input', () => {
+                if (!userEdited) {
+                    userEdited = true;
+                    finalPromptElem.classList.add('edited');
+                    updateManualBadge();
+                }
+            });
+
+            if (copyBtn) copyBtn.addEventListener('click', copyToClipboard);
+            if (resetAllBtn) resetAllBtn.addEventListener('click', resetAll);
+            if (translateBtn) translateBtn.addEventListener('click', switchLanguage);
+            if (saveBtn) saveBtn.addEventListener('click', savePromptToFile);
+            if (randomBtn) randomBtn.addEventListener('click', randomizeAllPresets);
+
+            container.addEventListener('click', (e) => {
+                if (e.target.classList.contains('reset-cat')) {
+                    const catIdx = parseInt(e.target.getAttribute('data-cat'));
+                    resetCategory(catIdx);
+                }
+            });
+
+            initDragIcon();
+
+            window.addEventListener('resize', () => {
+                const allDesc = document.querySelectorAll('.preset-desc');
+                allDesc.forEach(descEl => {
+                    const original = descEl.getAttribute('data-full-text');
+                    if (original) descEl.innerHTML = original;
+                });
+                setTimeout(() => applyMarqueeToDescriptions(), 30);
+            });
+        });
+    }
+
+    init();
+</script>
+</body>
+</html>
